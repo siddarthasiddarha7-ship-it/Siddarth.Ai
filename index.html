@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+<title>Siddharth AI</title>
+<style>
+:root{
+  --bg:#131314;--surface:#1e1f20;--hover:#282a2c;--border:#333537;
+  --text:#e3e3e3;--sub:#9aa0a6;--blue:#8ab4f8;--purple:#c58af9;--green:#81c995;--red:#f28b82;
+  --vh:100dvh;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{background:var(--bg);color:var(--text);height:var(--vh);width:100%;overflow:hidden;display:flex;flex-direction:column}
+
+/* Header with Safe Area */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  border-bottom:1px solid var(--border);gap:4px;background:var(--bg);z-index:10;flex-shrink:0
+}
+.icon-btn{
+  background:none;border:none;color:var(--text);font-size:18px;
+  min-width:40px;height:40px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0
+}
+.icon-btn:active{background:var(--hover)}
+.center-controls{display:flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:center}
+.mode-select{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:7px 8px;border-radius:18px;font-size:13px;font-weight:600;outline:none;cursor:pointer;max-width:130px
+}
+.web-pill{
+  background:var(--surface);border:1px solid var(--border);color:var(--sub);
+  padding:7px 9px;border-radius:18px;font-size:12.5px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:3px;white-space:nowrap;min-height:36px
+}
+.web-pill.on{background:rgba(138,180,248,0.16);border-color:var(--blue);color:var(--blue)}
+.right-controls{display:flex;align-items:center;gap:1px;flex-shrink:0}
+
+/* Main Area */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;width:100%;max-width:780px;margin:0 auto;padding:14px}
+.empty-home{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 8px}
+.brand-title{font-size:30px;font-weight:700;background:linear-gradient(90deg,#8ab4f8,#c58af9,#f28b82);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.brand-sub{font-size:14px;color:var(--sub);margin-bottom:18px;max-width:420px}
+.setup-banner{
+  background:rgba(138,180,248,0.12);border:1px solid var(--blue);border-radius:14px;
+  padding:12px 16px;margin-bottom:18px;max-width:460px;width:100%;display:none;
+  align-items:center;justify-content:space-between;gap:10px;text-align:left
+}
+.setup-banner.show{display:flex}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:480px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:68px}
+.chip:active{background:var(--hover);border-color:var(--blue)}
+.chip-t{font-size:13.5px;font-weight:600;color:#fff;margin-bottom:3px}
+.chip-d{font-size:12px;color:var(--sub);line-height:1.3}
+
+/* Messages */
+.msgs{display:flex;flex-direction:column;gap:18px;padding-bottom:10px}
+.row{display:flex;flex-direction:column;max-width:90%}.row.user{align-self:flex-end;align-items:flex-end}.row.ai{align-self:flex-start;width:100%;max-width:96%}
+.user-bubble{background:var(--hover);color:#fff;padding:11px 15px;border-radius:20px;border-bottom-right-radius:4px;font-size:15.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.user-att{font-size:12px;color:var(--blue);margin-bottom:6px;background:var(--surface);padding:5px 10px;border-radius:10px;border:1px solid var(--border)}
+.user-img{max-width:210px;border-radius:14px;margin-bottom:6px;border:1px solid var(--border)}
+
+/* Thinking Box */
+.think-box{background:#18191b;border:1px solid #2e3035;border-left:3px solid var(--purple);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.think-hdr{padding:9px 12px;font-size:12.5px;color:var(--purple);font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;min-height:38px}
+.think-body{padding:8px 12px 12px;font-size:13px;line-height:1.5;color:var(--sub);white-space:pre-wrap;word-wrap:break-word;border-top:1px solid #25272b;max-height:220px;overflow-y:auto}
+.think-box.collapsed .think-body{display:none}
+
+/* AI Formatted Output */
+.ai-bubble{font-size:15.5px;line-height:1.65;color:var(--text);word-wrap:break-word}
+.ai-bubble h3,.ai-bubble h4{color:#fff;margin:10px 0 6px;font-size:16.5px}
+.ai-bubble ul,.ai-bubble ol{margin:6px 0 10px 20px}.ai-bubble li{margin-bottom:4px}
+.ai-bubble strong{color:#fff}
+.ai-bubble a{color:var(--blue);text-decoration:underline}
+.typing-dots{color:var(--sub);font-style:italic}
+
+/* Code Blocks */
+.code-wrap{background:#0d0e10;border:1px solid var(--border);border-radius:12px;margin:10px 0;overflow:hidden}
+.code-hdr{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#1a1b1e;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub)}
+.code-btns{display:flex;gap:6px}
+.cbtn{background:var(--hover);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;min-height:34px}
+.code-wrap pre{padding:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.45;color:#d4d4d4;white-space:pre}
+
+/* Generated Image & Sources */
+.gen-img-box{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px;max-width:340px}
+.gen-img-box img{width:100%;border-radius:12px;display:block;min-height:160px;background:#18191b}
+.sources-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.src-pill{background:var(--surface);border:1px solid var(--border);color:var(--blue);text-decoration:none;font-size:12px;padding:6px 10px;border-radius:12px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+
+/* Action Row (44px touch targets) */
+.act-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.abtn-sm{background:var(--surface);border:1px solid var(--border);color:var(--sub);padding:8px 12px;border-radius:18px;font-size:12.5px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:4px}
+.abtn-sm:active{color:#fff;border-color:var(--blue)}
+
+/* Footer & Input Bar */
+.footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));max-width:780px;width:100%;margin:0 auto;background:var(--bg);flex-shrink:0}
+.att-bar{display:none;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 10px;margin-bottom:8px;font-size:13px;gap:8px}
+.att-bar.show{display:flex}
+.att-thumb{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--border);display:none;flex-shrink:0}
+.att-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.input-box{display:flex;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:5px 8px;gap:3px}
+.input-box textarea{
+  flex:1;background:transparent;border:none;color:#fff;font-size:16px;
+  padding:9px 6px;outline:none;resize:none;max-height:110px;line-height:1.4;min-width:0
+}
+.fbtn{background:none;border:none;color:var(--sub);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lang-pill{background:var(--hover);border:1px solid var(--border);color:var(--blue);font-size:12px;font-weight:700;padding:6px 8px;border-radius:12px;cursor:pointer;margin-bottom:4px;flex-shrink:0;min-height:34px}
+.mic-on{color:var(--red);background:rgba(242,139,130,0.18)}
+.send-btn{color:var(--blue)}
+
+/* Smooth Slide-Out Sidebar */
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:40;opacity:0;pointer-events:none;transition:opacity 0.22s ease}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;left:0;width:285px;height:100%;background:var(--surface);
+  border-right:1px solid var(--border);z-index:50;transform:translateX(-100%);
+  transition:transform 0.22s ease;display:flex;flex-direction:column;padding:14px
+}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.search-inp{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:#fff;font-size:16px;margin-bottom:10px;outline:none}
+.hist-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.hist-item{padding:10px;border-radius:12px;background:var(--bg);border:1px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:48px}
+.hist-item.active{border-color:var(--blue)}
+.hist-info{min-width:0;flex:1}
+.hist-t{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-m{font-size:11.5px;color:var(--sub);margin-top:2px}
+.drawer-foot{border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.menu-btn{width:100%;background:var(--hover);border:1px solid var(--border);color:#fff;padding:11px 12px;border-radius:12px;font-size:14px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+
+/* Modals */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:60;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.mbox h3{font-size:18px;color:#fff;margin-bottom:6px}
+.mbox p{font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.4}
+.mbox label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.mbox input[type=text],.mbox select,.mbox textarea{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:11px 12px;color:#fff;font-size:16px;margin-bottom:12px;outline:none
+}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.btn-p{background:var(--blue);color:#131314;border:none;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;min-height:42px}
+.btn-s{background:var(--hover);color:var(--text);border:none;padding:10px 14px;border-radius:12px;font-size:14px;cursor:pointer;min-height:42px}
+
+/* Photo Canvas Editor */
+.canvas-wrap{background:#0b0c0d;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;margin-bottom:10px}
+#edit-canvas{max-width:100%;max-height:220px;border-radius:8px}
+.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.slider-item label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+.slider-item input[type=range]{width:100%;margin-bottom:4px;height:28px}
+
+/* Toast Notification */
+.toast{
+  position:fixed;bottom:84px;left:50%;transform:translateX(-50%);
+  background:#282a2c;border:1px solid var(--border);color:#fff;
+  padding:10px 16px;border-radius:20px;font-size:13.5px;max-width:90vw;
+  text-align:center;z-index:90;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.5)
+}
+.toast.show{display:block}
+
+/* Live Voice Call Overlay */
+.call-screen{display:none;position:fixed;inset:0;background:radial-gradient(circle at center,#1e2330 0%,#131314 75%);z-index:80;flex-direction:column;align-items:center;justify-content:space-between;padding:44px 24px}
+.call-screen.open{display:flex}
+.orb{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#8ab4f8,#c58af9);box-shadow:0 0 45px rgba(138,180,248,0.4);display:flex;align-items:center;justify-content:center;font-size:44px}
+.orb.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{transform:scale(0.95)}50%{transform:scale(1.06)}100%{transform:scale(0.95)}}
+.end-call{background:var(--red);color:#131314;border:none;padding:14px 34px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+</style>
+</head>
+<body>
+
+<!-- Top Header -->
+<div class="header">
+  <button class="icon-btn" onclick="toggleDrawer(true)" title="History">☰</button>
+  <div class="center-controls">
+    <select id="mode-select" class="mode-select" onchange="changeMode(this.value)">
+      <option value="fast">⚡ Fast</option>
+      <option value="deep">🧠 Deep</option>
+      <option value="image">🎨 Studio</option>
+    </select>
+    <button id="web-toggle" class="web-pill" onclick="toggleWeb()">🌐 Web</button>
+  </div>
+  <div class="right-controls">
+    <button class="icon-btn" onclick="startLiveCall()" title="Voice Call">📞</button>
+    <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+    <button class="icon-btn" onclick="newChat()" title="New Chat">＋</button>
+  </div>
+</div>
+
+<!-- Main Chat Area -->
+<div class="main" id="main-scroll">
+  <div id="empty-home" class="empty-home">
+    <h1 class="brand-title">Siddharth AI</h1>
+    <p class="brand-sub">Ask anything, analyze PDFs & photos, search live news, or edit images</p>
+    <div id="setup-banner" class="setup-banner">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;color:#fff">API Key ಬೇಕಾಗಿದೆ</div>
+        <div style="font-size:12px;color:var(--sub)">ಚಾಟ್ ಶುರುಮಾಡಲು ನಿಮ್ಮ Groq API Key ಸೇರಿಸಿ</div>
+      </div>
+      <button class="btn-p" onclick="openSettings()">⚙️ Key ಹಾಕಿ</button>
+    </div>
+    <div class="chips">
+      <div class="chip" onclick="quickStart('ಇವತ್ತಿನ ಸ್ಟಾಕ್ ಮಾರ್ಕೆಟ್ ಮತ್ತು ಪ್ರಮುಖ ಬೆಳಗಿನ ಸುದ್ದಿಗಳನ್ನು ತಿಳಿಸಿ','fast',true)">
+        <div class="chip-t">📈 ಮಾರ್ಕೆಟ್ & ಸುದ್ದಿ</div>
+        <div class="chip-d">ಇಂದಿನ ತಾಜಾ ಸುದ್ದಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆ</div>
+      </div>
+      <div class="chip" onclick="quickStart('Explain how compound interest builds wealth over 15 years with a clear example','deep',false)">
+        <div class="chip-t">🧠 Deep Research</div>
+        <div class="chip-d">ಆಳವಾದ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ಯೋಚನೆ</div>
+      </div>
+      <div class="chip" onclick="changeMode('image');inpEl.placeholder='ಚಿತ್ರದ ವಿವರ ಬರೆಯಿರಿ (ಉದಾ: ಹಳ್ಳಿಯ ಸೂರ್ಯೋದಯ)...';inpEl.focus();showToast('Studio ಮೋಡ್ ಆನ್ ಆಗಿದೆ — ಚಿತ್ರದ ವಿವರ ಟೈಪ್ ಮಾಡಿ')">
+        <div class="chip-t">🎨 ಫೋಟೋ ರಚನೆ</div>
+        <div class="chip-d">ಹೊಸ AI ಚಿತ್ರಗಳನ್ನು ರಚಿಸಿ</div>
+      </div>
+      <div class="chip" onclick="document.getElementById('file-inp').click()">
+        <div class="chip-t">📄 PDF / ಫೋಟೋ ಎಡಿಟ್</div>
+        <div class="chip-d">ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಎಡಿಟ್ ಮಾಡಿ</div>
+      </div>
+    </div>
+  </div>
+  <div id="msgs" class="msgs"></div>
+</div>
+
+<!-- Footer Input Bar -->
+<div class="footer">
+  <div id="att-bar" class="att-bar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <img id="att-thumb" class="att-thumb" alt="" />
+      <span id="att-name" style="color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Attachment</span>
+    </div>
+    <div class="att-actions">
+      <button id="edit-photo-btn" class="cbtn" style="display:none;color:var(--green)" onclick="openPhotoEditor()">✏️ Edit</button>
+      <button class="cbtn" style="color:var(--red)" onclick="clearAttachment()">✕</button>
+    </div>
+  </div>
+  <div class="input-box">
+    <input type="file" id="file-inp" accept="image/*,.pdf,.txt,.md,.csv,.json" style="display:none" onchange="handleFileSelect(event)" />
+    <button class="fbtn" onclick="document.getElementById('file-inp').click()" title="Attach">📎</button>
+    <button class="lang-pill" id="lang-pill" onclick="toggleLang()">KN</button>
+    <button class="fbtn" id="mic-btn" onclick="toggleMic()" title="Mic">🎤</button>
+    <textarea id="inp" rows="1" enterkeyhint="send" placeholder="Ask Siddharth AI..." oninput="autoResize(this)" onkeydown="handleInputKey(event)"></textarea>
+    <button class="fbtn send-btn" id="send-btn" onclick="handleSendOrStop()">➤</button>
+  </div>
+</div>
+
+<!-- Slide-Out Sidebar -->
+<div id="drawer-bg" class="drawer-bg" onclick="toggleDrawer(false)"></div>
+<div id="drawer" class="drawer">
+  <div class="drawer-top">
+    <strong style="font-size:16px">Chat History</strong>
+    <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <input type="text" id="hist-search" class="search-inp" placeholder="Search saved chats..." oninput="renderHistory()" />
+  <div id="hist-list" class="hist-list"></div>
+  <div class="drawer-foot">
+    <button class="menu-btn" onclick="openMemory()">🧠 AI Memory (ನೆನಪುಗಳು)</button>
+    <button class="menu-btn" onclick="openSettings()">⚙️ Settings & API Keys</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal">
+  <div class="mbox">
+    <h3>Settings & API Keys</h3>
+    <p>Note: On GitHub Pages, keys are stored in browser localStorage for your personal use.</p>
+    <label>Groq API Key (Required)</label>
+    <input type="text" id="s-groq" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="gsk_..." />
+    <label>Tavily Search Key (Optional - Live News & Stocks)</label>
+    <input type="text" id="s-tavily" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tvly-..." />
+    <label>Cartesia API Key (Optional - HD Voice)</label>
+    <input type="text" id="s-cart" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk_car_..." />
+    <label>Pollinations Key (Optional - Higher Image Limits)</label>
+    <input type="text" id="s-poll" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pk_... (Optional)" />
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+      <div>
+        <label>Cartesia Voice ID</label>
+        <input type="text" id="s-vid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      </div>
+      <div>
+        <label>Voice Speed</label>
+        <select id="s-speed">
+          <option value="0.85">0.85x</option>
+          <option value="1.0">1.0x</option>
+          <option value="1.15">1.15x</option>
+        </select>
+      </div>
+    </div>
+    <div class="mbtns">
+      <button class="btn-s" onclick="closeModal('settings-modal')">Cancel</button>
+      <button class="btn-p" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Memory Modal -->
+<div id="memory-modal" class="modal">
+  <div class="mbox">
+    <h3>🧠 Saved AI Memory</h3>
+    <p>Details saved here are remembered across every new chat (max 1,000 characters).</p>
+    <textarea id="mem-inp" rows="5" maxlength="1000" placeholder="Example: My name is Siddharth. I live in Karnataka. Reply clearly in simple Kannada or English."></textarea>
+    <div class="mbtns">
+      <button class="btn-s" onclick="closeModal('memory-modal')">Cancel</button>
+      <button class="btn-p" onclick="saveMemory()">Save Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- Free Photo Editor Modal -->
+<div id="photo-modal" class="modal">
+  <div class="mbox">
+    <h3>✏️ Free AI Photo Studio</h3>
+    <div class="canvas-wrap"><canvas id="edit-canvas"></canvas></div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <input type="text" id="ai-edit-cmd" style="margin-bottom:0" placeholder="AI Edit: 'black & white' or 'ಕಪ್ಪು ಬಿಳುಪು ಮಾಡಿ'" />
+      <button class="btn-p" style="white-space:nowrap" onclick="applyAiPhotoEdit()">✨ Apply</button>
+    </div>
+    <div class="slider-grid">
+      <div class="slider-item"><label>Brightness <span id="v-bri">100%</span></label><input type="range" id="f-bri" min="40" max="180" value="100" oninput="drawCanvas()" /></div>
+      <div class="slider-item"><label>Contrast <span id="v-con">100%</span></label><input type="range" id="f-con" min="40" max="180" value="100" oninput="drawCanvas()" /></div>
+      <div class="slider-item"><label>Saturation <span id="v-sat">100%</span></label><input type="range" id="f-sat" min="0" max="200" value="100" oninput="drawCanvas()" /></div>
+      <div class="slider-item"><label>Grayscale <span id="v-gry">0%</span></label><input type="range" id="f-gry" min="0" max="100" value="0" oninput="drawCanvas()" /></div>
+      <div class="slider-item"><label>Sepia <span id="v-sep">0%</span></label><input type="range" id="f-sep" min="0" max="100" value="0" oninput="drawCanvas()" /></div>
+      <div class="slider-item"><label>Warmth <span id="v-wrm">0%</span></label><input type="range" id="f-wrm" min="-50" max="50" value="0" oninput="drawCanvas()" /></div>
+    </div>
+    <input type="text" id="f-txt" placeholder="Optional watermark text on photo..." oninput="drawCanvas()" />
+    <div class="mbtns">
+      <button class="btn-s" onclick="rotateCanvas()">↻ Rotate</button>
+      <button class="btn-s" onclick="resetCanvas()">Reset</button>
+      <button class="btn-s" onclick="closeModal('photo-modal')">Done</button>
+      <button class="btn-p" onclick="downloadEditedPhoto()">⬇️ Save Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sandboxed Code Preview Modal (No allow-same-origin) -->
+<div id="preview-modal" class="modal">
+  <div class="mbox" style="max-width:680px">
+    <h3>▶️ Safe Code Preview</h3>
+    <iframe id="preview-frame" sandbox="allow-scripts" style="width:100%;height:360px;border:1px solid var(--border);border-radius:12px;background:#fff"></iframe>
+    <div class="mbtns"><button class="btn-p" onclick="closeModal('preview-modal')">Close</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Live Voice Call Overlay -->
+<div id="call-screen" class="call-screen">
+  <div style="text-align:center">
+    <div style="font-size:18px;font-weight:700">Siddharth AI Live</div>
+    <div id="call-status" style="font-size:14px;color:var(--blue);margin-top:6px">Listening...</div>
+  </div>
+  <div id="call-orb" class="orb pulse">🎙️</div>
+  <div id="call-caption" style="font-size:15px;color:var(--sub);text-align:center;max-width:340px;min-height:44px">Speak in Kannada or English...</div>
+  <button class="end-call" onclick="endLiveCall()">End Call</button>
+</div>
+
+<script>
+const DEFAULT_VID="47c38ca4-5f35-497b-b1a3-415245fb35e1";
+const DEF_CFG={groq:"",tavily:"",cart:"",poll:"",vid:DEFAULT_VID,speed:1.0,mem:""};
+const isTouchDevice=("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+
+let sessions=[],currentId=null,mode="fast",webOn=false,micLang="kn-IN";
+let isGenerating=false,isSpeaking=false,activeReq=null,toastTimer=null;
+let dictationRec=null,callRec=null,callActive=false,cachedVisionModel=null;
+let attachedImg=null,attachedDocText="",attachedLabel="",editImgObj=null,editRotation=0,modalDownTarget=null;
+
+// Single persistent Audio element unlocked on user gesture for iOS Safari
+const sharedAudio=new Audio();
+sharedAudio.playsInline=true;
+
+const msgsEl=document.getElementById("msgs"),emptyEl=document.getElementById("empty-home"),inpEl=document.getElementById("inp");
+
+// Viewport height fix for Android/iOS mobile keyboards
+function syncViewport(){
+  const h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  document.documentElement.style.setProperty("--vh",h+"px");
+}
+if(window.visualViewport)window.visualViewport.addEventListener("resize",syncViewport);
+window.addEventListener("resize",syncViewport);
+syncViewport();
+
+// Safe modal backdrop close (ignores slider drags released outside)
+document.querySelectorAll(".modal").forEach(m=>{
+  m.addEventListener("pointerdown",e=>{modalDownTarget=e.target;});
+  m.addEventListener("pointerup",e=>{if(e.target===m&&modalDownTarget===m)closeModal(m.id);modalDownTarget=null;});
+});
+
+// Detect actual ctx.filter support (iOS Safari defines property but ignores it)
+const supportsCanvasFilter=(()=>{
+  try{
+    const c=document.createElement("canvas");c.width=2;c.height=2;
+    const x=c.getContext("2d");
+    if(!("filter" in x))return false;
+    x.fillStyle="rgb(100,100,100)";x.fillRect(0,0,2,2);
+    x.filter="brightness(200%)";x.fillRect(0,0,2,2);
+    const d=x.getImageData(0,0,1,1).data;
+    return d[0]>150;
+  }catch(e){return false;}
+})();
+
+function getCfg(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem("sid_v4_cfg")||"{}");}catch(e){}
+  return {
+    ...DEF_CFG,
+    ...saved,
+    groq:saved.groq||localStorage.getItem("sid_groq_key")||"",
+    tavily:saved.tavily||localStorage.getItem("sid_tavily_key")||"",
+    cart:saved.cart||localStorage.getItem("sid_cart_key")||"",
+    vid:saved.vid||localStorage.getItem("sid_cart_vid")||DEFAULT_VID,
+    speed:Number(saved.speed||localStorage.getItem("sid_voice_speed")||1.0)||1.0,
+    mem:saved.mem||localStorage.getItem("sid_ai_memory")||""
+  };
+}
+function saveCfgObj(obj){
+  try{localStorage.setItem("sid_v4_cfg",JSON.stringify(obj));}catch(e){showToast("Storage full");}
+}
+
+function loadStore(){
+  try{sessions=JSON.parse(localStorage.getItem("sid_v4_chats")||"[]");}catch(e){sessions=[];}
+}
+function saveStore(){
+  try{
+    localStorage.setItem("sid_v4_chats",JSON.stringify(sessions.slice(0,35)));
+  }catch(e){
+    while(sessions.length>5){
+      sessions.pop();
+      try{localStorage.setItem("sid_v4_chats",JSON.stringify(sessions));break;}catch(err){}
+    }
+  }
+}
+
+function showToast(msg,ms=3200){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),ms);
+}
+
+// Always open on clean New Chat
+loadStore();
+newChat(false);
+if(!getCfg().groq)document.getElementById("setup-banner").classList.add("show");
+
+function newChat(focus=true){
+  stopGeneration();stopAudio();
+  currentId="c_"+Date.now();
+  clearAttachment();
+  msgsEl.innerHTML="";
+  emptyEl.style.display="flex";
+  toggleDrawer(false);
+  if(focus)inpEl.focus();
+}
+
+function changeMode(m){
+  mode=m;
+  document.getElementById("mode-select").value=m;
+}
+function toggleWeb(){
+  webOn=!webOn;
+  document.getElementById("web-toggle").classList.toggle("on",webOn);
+  if(webOn&&!getCfg().tavily)showToast("Web ಆನ್ ಆಗಿದೆ (ಲೈವ್ ಸುದ್ದಿಗೆ Settings ನಲ್ಲಿ Tavily key ಹಾಕಿ)");
+}
+function toggleLang(){
+  micLang=micLang==="kn-IN"?"en-US":"kn-IN";
+  document.getElementById("lang-pill").textContent=micLang==="kn-IN"?"KN":"EN";
+}
+function autoResize(el){
+  el.style.height="auto";
+  el.style.height=Math.min(el.scrollHeight,110)+"px";
+}
+function handleInputKey(e){
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==="Enter"&&!e.shiftKey&&!isTouchDevice){
+    e.preventDefault();
+    handleSendOrStop();
+  }
+}
+function quickStart(prompt,m,useWeb){
+  changeMode(m);
+  if(useWeb&&!webOn)toggleWeb();
+  inpEl.value=prompt;
+  sendMessage();
+}
+
+// Sidebar & History
+function toggleDrawer(open){
+  document.getElementById("drawer").classList.toggle("open",open);
+  document.getElementById("drawer-bg").classList.toggle("open",open);
+  if(open)renderHistory();
+}
+function renderHistory(){
+  const q=(document.getElementById("hist-search").value||"").toLowerCase();
+  const list=document.getElementById("hist-list");list.innerHTML="";
+  const filtered=sessions.filter(s=>(s.title||"").toLowerCase().includes(q));
+  if(!filtered.length){list.innerHTML='<div style="color:var(--sub);font-size:13px;text-align:center;padding:20px">No saved chats</div>';return;}
+  filtered.forEach(s=>{
+    const div=document.createElement("div");
+    div.className="hist-item"+(s.id===currentId?" active":"");
+    div.innerHTML=`<div class="hist-info"><div class="hist-t">${escHtml(s.title||"New Chat")}</div><div class="hist-m">${s.mode||"fast"} • ${new Date(s.ts||Date.now()).toLocaleDateString()}</div></div><button class="icon-btn" style="color:var(--red);width:36px;height:36px;font-size:15px">🗑️</button>`;
+    div.querySelector(".hist-info").onclick=()=>{openSession(s.id);toggleDrawer(false);};
+    div.querySelector("button").onclick=(e)=>{
+      e.stopPropagation();
+      if(!confirm("ಈ ಚಾಟ್ ಡಿಲೀಟ್ ಮಾಡಬೇಕೇ?"))return;
+      sessions=sessions.filter(x=>x.id!==s.id);saveStore();
+      if(s.id===currentId)newChat(false);
+      renderHistory();
+    };
+    list.appendChild(div);
+  });
+}
+function openSession(id){
+  const s=sessions.find(x=>x.id===id);if(!s)return;
+  stopGeneration();stopAudio();clearAttachment();
+  currentId=s.id;changeMode(s.mode||"fast");
+  emptyEl.style.display="none";msgsEl.innerHTML="";
+  s.messages.forEach((m,idx)=>renderBubble(m,false,idx===s.messages.length-1&&m.role==="assistant"));
+  scrollDown(true);
+}
+
+// Settings & Memory Modals
+function openSettings(){
+  toggleDrawer(false);
+  const c=getCfg();
+  document.getElementById("s-groq").value=c.groq;
+  document.getElementById("s-tavily").value=c.tavily;
+  document.getElementById("s-cart").value=c.cart;
+  document.getElementById("s-poll").value=c.poll;
+  document.getElementById("s-vid").value=c.vid;
+  document.getElementById("s-speed").value=String(c.speed);
+  document.getElementById("settings-modal").classList.add("open");
+}
+function saveSettings(){
+  const g=document.getElementById("s-groq").value.trim();
+  if(!g){showToast("ದಯವಿಟ್ಟು Groq API Key ಹಾಕಿ");return;}
+  const cur=getCfg();
+  saveCfgObj({
+    ...cur,
+    groq:g,
+    tavily:document.getElementById("s-tavily").value.trim(),
+    cart:document.getElementById("s-cart").value.trim(),
+    poll:document.getElementById("s-poll").value.trim(),
+    vid:document.getElementById("s-vid").value.trim()||DEFAULT_VID,
+    speed:parseFloat(document.getElementById("s-speed").value)||1.0
+  });
+  cachedVisionModel=null;
+  document.getElementById("setup-banner").classList.remove("show");
+  closeModal("settings-modal");
+  showToast("Settings ಸೇವ್ ಆಗಿದೆ!");
+}
+function openMemory(){
+  toggleDrawer(false);
+  document.getElementById("mem-inp").value=getCfg().mem;
+  document.getElementById("memory-modal").classList.add("open");
+}
+function saveMemory(){
+  const cur=getCfg();
+  saveCfgObj({...cur,mem:document.getElementById("mem-inp").value.trim().slice(0,1000)});
+  closeModal("memory-modal");
+  showToast("AI Memory ಸೇವ್ ಆಗಿದೆ!");
+}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+
+// Auto-save memory if user says "remember ..." or "ನೆನಪಿಟ್ಟುಕೊ"
+function checkAutoMemory(text){
+  const m=text.match(/(?:remember(?:\s+that)?|ನೆನಪಿಟ್ಟುಕೊ(?:ಳ್ಳಿ)?)\s*[:\-]?\s*([\s\S]+)/i);
+  if(m&&m[1]){
+    const note=m[1].trim().slice(0,200);
+    if(note){
+      const cur=getCfg();
+      const updated=(cur.mem?cur.mem+"\n- ":"- ")+note;
+      saveCfgObj({...cur,mem:updated.slice(-1000)});
+    }
+  }
+}
+
+// File Upload with Image Downscaling & Safe PDF Limits
+async function handleFileSelect(e){
+  const file=e.target.files?.[0];
+  e.target.value="";
+  if(!file)return;
+  clearAttachment();
+  attachedLabel=file.name;
+  document.getElementById("att-name").textContent="📎 "+file.name;
+  document.getElementById("att-bar").classList.add("show");
+
+  if(file.type.startsWith("image/")){
+    try{
+      const scaled=await downscaleImageFile(file,1600,0.85);
+      attachedImg=scaled;
+      const th=document.getElementById("att-thumb");
+      th.src=scaled;th.style.display="block";
+      document.getElementById("edit-photo-btn").style.display="inline-block";
+    }catch(err){
+      clearAttachment();
+      showToast("ಈ ಚಿತ್ರವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (JPG/PNG ಬಳಸಿ)");
+    }
+  }else if(file.name.toLowerCase().endsWith(".pdf")){
+    document.getElementById("att-name").textContent="⏳ PDF ಓದುತ್ತಿದೆ...";
+    try{
+      await ensurePdfJs();
+      const buf=await file.arrayBuffer();
+      const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+      let txt="";
+      const maxP=Math.min(pdf.numPages,15);
+      for(let i=1;i<=maxP;i++){
+        document.getElementById("att-name").textContent=`⏳ PDF ಪುಟ ${i}/${maxP}...`;
+        const page=await pdf.getPage(i);
+        const content=await page.getTextContent();
+        txt+=content.items.map(it=>it.str).join(" ")+"\n";
+        if(txt.length>=6500)break;
+      }
+      txt=txt.trim();
+      if(!txt){
+        clearAttachment();
+        showToast("ಇದು ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ PDF ಆಗಿದೆ; ಇದರಲ್ಲಿ ಪಠ್ಯವಿಲ್ಲ");
+        return;
+      }
+      const truncated=txt.length>6500||pdf.numPages>15;
+      attachedDocText=txt.slice(0,6500);
+      document.getElementById("att-name").textContent=`📄 ${file.name}${truncated?" (ಮೊದಲ ಭಾಗ ಮಾತ್ರ)":""}`;
+    }catch(err){
+      clearAttachment();
+      showToast("PDF ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ");
+    }
+  }else{
+    const txt=(await file.text()).trim();
+    attachedDocText=txt.slice(0,6500);
+    document.getElementById("att-name").textContent=`📄 ${file.name}`;
+  }
+}
+
+function downscaleImageFile(file,maxSide=1600,quality=0.85){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onerror=reject;
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        if(w>maxSide||h>maxSide){
+          if(w>h){h=Math.round(h*(maxSide/w));w=maxSide;}
+          else{w=Math.round(w*(maxSide/h));h=maxSide;}
+        }
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        c.getContext("2d").drawImage(img,0,0,w,h);
+        resolve(c.toDataURL("image/jpeg",quality));
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function clearAttachment(){
+  attachedImg=null;attachedDocText="";attachedLabel="";
+  document.getElementById("att-bar").classList.remove("show");
+  document.getElementById("edit-photo-btn").style.display="none";
+  const th=document.getElementById("att-thumb");th.style.display="none";th.src="";
+}
+
+function ensurePdfJs(){
+  if(window.pdfjsLib)return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res();};
+    s.onerror=rej;
+    document.head.appendChild(s);
+  });
+}
+
+// Photo Editor with iOS Pixel Fallback
+function openPhotoEditor(customSrc){
+  const src=customSrc||attachedImg;if(!src)return;
+  editRotation=0;
+  ["f-bri","f-con","f-sat"].forEach(id=>document.getElementById(id).value=100);
+  ["f-gry","f-sep","f-wrm"].forEach(id=>document.getElementById(id).value=0);
+  document.getElementById("f-txt").value="";
+  editImgObj=new Image();
+  editImgObj.crossOrigin="anonymous";
+  editImgObj.onerror=()=>showToast("ಚಿತ್ರ ಲೋಡ್ ಆಗಲಿಲ್ಲ");
+  editImgObj.onload=()=>{drawCanvas();document.getElementById("photo-modal").classList.add("open");};
+  editImgObj.src=src;
+}
+
+function drawCanvas(){
+  if(!editImgObj)return;
+  const c=document.getElementById("edit-canvas"),ctx=c.getContext("2d");
+  const bri=+document.getElementById("f-bri").value,con=+document.getElementById("f-con").value;
+  const sat=+document.getElementById("f-sat").value,gry=+document.getElementById("f-gry").value;
+  const sep=+document.getElementById("f-sep").value,wrm=+document.getElementById("f-wrm").value;
+  document.getElementById("v-bri").textContent=bri+"%";
+  document.getElementById("v-con").textContent=con+"%";
+  document.getElementById("v-sat").textContent=sat+"%";
+  document.getElementById("v-gry").textContent=gry+"%";
+  document.getElementById("v-sep").textContent=sep+"%";
+  document.getElementById("v-wrm").textContent=wrm+"%";
+
+  const maxEd=1024;
+  let iw=editImgObj.width,ih=editImgObj.height;
+  if(iw>maxEd||ih>maxEd){
+    if(iw>ih){ih=Math.round(ih*(maxEd/iw));iw=maxEd;}
+    else{iw=Math.round(iw*(maxEd/ih));ih=maxEd;}
+  }
+  const swapped=editRotation%180!==0;
+  c.width=swapped?ih:iw;
+  c.height=swapped?iw:ih;
+
+  ctx.save();
+  if(supportsCanvasFilter){
+    ctx.filter=`brightness(${bri}%) contrast(${con}%) saturate(${sat}%) grayscale(${gry}%) sepia(${sep}%)`;
+  }
+  ctx.translate(c.width/2,c.height/2);
+  ctx.rotate(editRotation*Math.PI/180);
+  ctx.drawImage(editImgObj,-iw/2,-ih/2,iw,ih);
+  ctx.restore();
+
+  // Pixel-level fallback for iOS Safari & Warmth adjustment
+  if(!supportsCanvasFilter||wrm!==0){
+    const imgData=ctx.getImageData(0,0,c.width,c.height);
+    const d=imgData.data;
+    const bF=supportsCanvasFilter?1:bri/100;
+    const cF=supportsCanvasFilter?1:con/100;
+    const sF=supportsCanvasFilter?1:sat/100;
+    const gF=supportsCanvasFilter?0:gry/100;
+    const spF=supportsCanvasFilter?0:sep/100;
+    for(let i=0;i<d.length;i+=4){
+      let r=d[i]*bF,g=d[i+1]*bF,b=d[i+2]*bF;
+      if(!supportsCanvasFilter){
+        r=(r-128)*cF+128;g=(g-128)*cF+128;b=(b-128)*cF+128;
+        const avg=0.299*r+0.587*g+0.114*b;
+        r=avg+(r-avg)*sF;g=avg+(g-avg)*sF;b=avg+(b-avg)*sF;
+        if(gF>0){const gr=0.299*r+0.587*g+0.114*b;r=r*(1-gF)+gr*gF;g=g*(1-gF)+gr*gF;b=b*(1-gF)+gr*gF;}
+        if(spF>0){const sr=r*0.393+g*0.769+b*0.189,sg=r*0.349+g*0.686+b*0.168,sb=r*0.272+g*0.534+b*0.131;r=r*(1-spF)+sr*spF;g=g*(1-spF)+sg*spF;b=b*(1-spF)+sb*spF;}
+      }
+      r+=wrm*0.8;b-=wrm*0.8;
+      d[i]=Math.min(255,Math.max(0,r));
+      d[i+1]=Math.min(255,Math.max(0,g));
+      d[i+2]=Math.min(255,Math.max(0,b));
+    }
+    ctx.putImageData(imgData,0,0);
+  }
+
+  const overlayTxt=document.getElementById("f-txt").value.trim();
+  if(overlayTxt){
+    const fSize=Math.max(20,Math.floor(c.width*0.055));
+    ctx.font=`bold ${fSize}px sans-serif`;ctx.textAlign="center";
+    ctx.fillStyle="rgba(0,0,0,0.58)";ctx.fillRect(0,c.height-fSize*1.7,c.width,fSize*1.7);
+    ctx.fillStyle="#ffffff";ctx.fillText(overlayTxt,c.width/2,c.height-fSize*0.5);
+  }
+  try{
+    const out=c.toDataURL("image/jpeg",0.85);
+    attachedImg=out;
+    const th=document.getElementById("att-thumb");
+    if(th.style.display==="block")th.src=out;
+  }catch(e){}
+}
+function rotateCanvas(){editRotation=(editRotation+90)%360;drawCanvas();}
+function resetCanvas(){openPhotoEditor(editImgObj.src);}
+function downloadEditedPhoto(){
+  const c=document.getElementById("edit-canvas");
+  const link=document.createElement("a");
+  link.download="siddharth-ai-photo.jpg";
+  link.href=c.toDataURL("image/jpeg",0.9);
+  link.click();
+}
+async function applyAiPhotoEdit(){
+  const cmd=document.getElementById("ai-edit-cmd").value.trim();
+  const key=getCfg().groq;
+  if(!cmd)return;
+  if(!key){showToast("ಮೊದಲು Settings ನಲ್ಲಿ Groq API Key ಹಾಕಿ");return;}
+  try{
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"openai/gpt-oss-20b",
+        reasoning_effort:"low",
+        messages:[
+          {role:"system",content:'Convert photo edit command into ONLY valid JSON: {"brightness":40..180,"contrast":40..180,"saturation":0..200,"grayscale":0..100,"sepia":0..100,"warmth":-50..50,"text":""}. Default neutral: brightness 100, contrast 100, saturation 100, grayscale 0, sepia 0, warmth 0.'},
+          {role:"user",content:cmd}
+        ]
+      })
+    });
+    const d=await res.json();
+    const raw=d.choices?.[0]?.message?.content||"{}";
+    const p=JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0]||"{}");
+    if(p.brightness!=null)document.getElementById("f-bri").value=p.brightness;
+    if(p.contrast!=null)document.getElementById("f-con").value=p.contrast;
+    if(p.saturation!=null)document.getElementById("f-sat").value=p.saturation;
+    if(p.grayscale!=null)document.getElementById("f-gry").value=p.grayscale;
+    if(p.sepia!=null)document.getElementById("f-sep").value=p.sepia;
+    if(p.warmth!=null)document.getElementById("f-wrm").value=p.warmth;
+    if(p.text!=null)document.getElementById("f-txt").value=p.text;
+    drawCanvas();
+    showToast("ಫಿಲ್ಟರ್ ಅನ್ವಯಿಸಲಾಗಿದೆ!");
+  }catch(e){showToast("AI ಫಿಲ್ಟರ್ ವಿಫಲವಾಗಿದೆ; ಕೆಳಗಿನ ಸ್ಲೈಡರ್ ಬಳಸಿ");}
+}
+
+// Resolve active Groq Vision Model dynamically
+async function resolveVisionModel(key){
+  if(cachedVisionModel)return cachedVisionModel;
+  try{
+    const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{"Authorization":"Bearer "+key}});
+    if(r.ok){
+      const d=await r.json();
+      const ids=(d.data||[]).map(m=>m.id);
+      const exact=ids.find(id=>id==="qwen/qwen3.8-27b");
+      const fallback=ids.find(id=>/qwen3\.8|vision|vl|pixtral|scout/i.test(id)&&!/guard|whisper|orpheus/i.test(id));
+      if(exact||fallback){cachedVisionModel=exact||fallback;return cachedVisionModel;}
+    }
+  }catch(e){}
+  cachedVisionModel="qwen/qwen3.8-27b";
+  return cachedVisionModel;
+}
+
+// Send / Stop Handling
+function handleSendOrStop(){
+  if(isGenerating)stopGeneration();
+  else sendMessage();
+}
+function stopGeneration(){
+  if(activeReq){activeReq.ctrl.abort();activeReq=null;}
+  isGenerating=false;
+  document.getElementById("send-btn").textContent="➤";
+}
+
+function wantsImageGen(txt){
+  if(mode==="image")return true;
+  return /(?:create|draw|generate|paint|sketch|make)\s+(?:an?\s+)?(?:image|picture|photo|wallpaper|logo|illustration)|ಚಿತ್ರ.*(?:ಬಿಡಿಸು|ರಚಿಸು|ಮಾಡು|ತಯಾರಿಸು)/i.test(txt);
+}
+
+async function sendMessage(overrideText,fromCall=false,isRetry=false){
+  const cfg=getCfg();
+  const rawText=(overrideText!==undefined?overrideText:inpEl.value).trim();
+  if(!rawText&&!attachedImg&&!attachedDocText)return;
+  if(!cfg.groq&&!wantsImageGen(rawText)){openSettings();showToast("ಮೊದಲು Groq API Key ಹಾಕಿ");return;}
+
+  if(isGenerating)stopGeneration();
+  emptyEl.style.display="none";
+  if(overrideText===undefined){inpEl.value="";autoResize(inpEl);}
+  if(rawText)checkAutoMemory(rawText);
+
+  const curImg=attachedImg,curDoc=attachedDocText,curLabel=attachedLabel;
+  clearAttachment();
+
+  let sess=sessions.find(s=>s.id===currentId);
+  if(!sess){
+    sess={id:currentId,title:(rawText||curLabel||"New Chat").slice(0,40),mode:mode,ts:Date.now(),messages:[]};
+    sessions.unshift(sess);
+  }
+
+  if(!isRetry){
+    const userMsg={role:"user",content:rawText||(curImg?"ಈ ಚಿತ್ರವನ್ನು ವಿವರಿಸಿ":"ಈ ದಾಖಲೆಯ ಸಾರಾಂಶ ನೀಡಿ"),img:curImg,att:curDoc?curLabel:""};
+    sess.messages.push(userMsg);
+    renderBubble(userMsg,false,false);
+    saveStore();
+    scrollDown(true);
+  }
+
+  // Remove regen button from previous AI messages
+  msgsEl.querySelectorAll(".regen-btn").forEach(b=>b.remove());
+
+  isGenerating=true;
+  document.getElementById("send-btn").textContent="■";
+  const ctrl=new AbortController();
+  const reqObj={ctrl,sessionId:sess.id};
+  activeReq=reqObj;
+
+  // Image Generation Mode
+  if(wantsImageGen(rawText)&&!curImg){
+    const aiMsg={role:"assistant",content:"ಚಿತ್ರ ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ...",imgUrl:"",reasoning:"",sources:[]};
+    const dom=renderBubble(aiMsg,true,false);
+    try{
+      let visPrompt=rawText;
+      if(cfg.groq){
+        const pr=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+          method:"POST",signal:ctrl.signal,
+          headers:{"Authorization":"Bearer "+cfg.groq,"Content-Type":"application/json"},
+          body:JSON.stringify({model:"openai/gpt-oss-20b",reasoning_effort:"low",messages:[{role:"system",content:"Translate/expand the user image request into a vivid English image prompt (max 35 words). Output ONLY the prompt."},{role:"user",content:rawText}]})
+        });
+        const pd=await pr.json();
+        if(pd.choices?.[0]?.message?.content)visPrompt=pd.choices[0].message.content.trim();
+      }
+      const seed=Math.floor(Math.random()*999999);
+      const genUrl=`https://gen.pollinations.ai/image/${encodeURIComponent(visPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+      const legacyUrl=`https://image.pollinations.ai/prompt/${encodeURIComponent(visPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+      const headers=cfg.poll?{"Authorization":"Bearer "+cfg.poll}:{};
+
+      let imgRes=await fetch(genUrl,{signal:ctrl.signal,headers}).catch(()=>null);
+      if(!imgRes||!imgRes.ok)imgRes=await fetch(legacyUrl,{signal:ctrl.signal});
+      if(!imgRes.ok)throw new Error("Image server HTTP "+imgRes.status);
+
+      const blob=await imgRes.blob();
+      const objUrl=URL.createObjectURL(blob);
+      aiMsg.content=visPrompt;
+      aiMsg.imgUrl=objUrl;
+      if(activeReq===reqObj){
+        updateAiBubble(dom,aiMsg,false,true);
+        sess.messages.push(aiMsg);saveStore();
+      }
+    }catch(e){
+      if(e.name!=="AbortError"&&activeReq===reqObj){
+        aiMsg.content="ಚಿತ್ರ ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ ("+(e.message||"Error")+"). Settings ನಲ್ಲಿ Pollinations Key ಹಾಕಿ ಅಥವಾ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.";
+        aiMsg.isError=true;
+        updateAiBubble(dom,aiMsg,false,true);
+      }
+    }
+    if(activeReq===reqObj)stopGeneration();
+    return;
+  }
+
+  // Live Web Search (Tavily)
+  let webContext="",sources=[],webFailed=false;
+  const needsWeb=webOn||/news|stock|market|today|weather|price|score|ಸುದ್ದಿ|ಮಾರ್ಕೆಟ್|ಇವತ್ತು|ಬೆಲೆ|ಹವಾಮಾನ/i.test(rawText);
+  if(needsWeb&&cfg.tavily){
+    try{
+      const isNews=/news|ಸುದ್ದಿ|market|ಮಾರ್ಕೆಟ್/i.test(rawText);
+      const tr=await fetch("https://api.tavily.com/search",{
+        method:"POST",signal:ctrl.signal,
+        headers:{"Authorization":"Bearer "+cfg.tavily,"Content-Type":"application/json"},
+        body:JSON.stringify({query:rawText,search_depth:"basic",max_results:4,topic:isNews?"news":"general"})
+      });
+      if(!tr.ok)throw new Error("Tavily "+tr.status);
+      const td=await tr.json();
+      if(td.results?.length){
+        sources=td.results.map(r=>({title:r.title,url:r.url}));
+        webContext="\n\nLive Web Search Results ("+new Date().toLocaleString()+"):\n"+td.results.map(r=>`- ${r.title}: ${r.content}`).join("\n");
+      }
+    }catch(e){webFailed=true;}
+  }else if(needsWeb&&!cfg.tavily){
+    webFailed=true;
+  }
+
+  const nowStr=new Date().toLocaleString("en-IN",{dateStyle:"full",timeStyle:"short"});
+  const memStr=cfg.mem?`\nUser Saved Memory:\n${cfg.mem}`:"";
+  const webNote=webFailed?"\n[System Note: Live web search is unavailable right now. Do NOT invent today's live news or stock prices; state clearly that live search requires a valid Tavily key in Settings.]":"";
+  const voiceStyle=fromCall?"\nKeep your answer short (2-3 spoken sentences), conversational, and use NO markdown symbols or lists.":"";
+
+  const sysPrompt=`You are Siddharth AI, a helpful assistant. Current date & time: ${nowStr}.${memStr}${webNote}${voiceStyle}
+Reply in clear, natural Kannada script if the user writes or speaks in Kannada, otherwise reply in clear English.
+${mode==="deep"?"Think step-by-step thoroughly and provide a well-structured final answer.":"Give clear, helpful answers."}
+${webContext}`;
+
+  const apiMsgs=[{role:"system",content:sysPrompt}];
+  const historySlice=sess.messages.slice(-9,-1);
+  historySlice.forEach(m=>{
+    if(!m.isError)apiMsgs.push({role:m.role,content:m.content});
+  });
+
+  let finalUserText=rawText;
+  if(curDoc)finalUserText+=`\n\n[Attached File: ${curLabel}]\n${curDoc}`;
+
+  let chosenModel=mode==="deep"?"openai/gpt-oss-120b":"openai/gpt-oss-20b";
+  const payloadBody={model:chosenModel,messages:apiMsgs,temperature:0.7,stream:true};
+
+  if(curImg){
+    chosenModel=await resolveVisionModel(cfg.groq);
+    payloadBody.model=chosenModel;
+    apiMsgs.push({role:"user",content:[{type:"text",text:finalUserText||"Describe and analyze this image in detail."},{type:"image_url",image_url:{url:curImg}}]});
+  }else{
+    payloadBody.reasoning_effort=mode==="deep"?"high":"low";
+    if(fromCall)payloadBody.max_tokens=300;
+    apiMsgs.push({role:"user",content:finalUserText});
+  }
+
+  const aiMsg={role:"assistant",content:"",reasoning:"",sources:sources};
+  const dom=renderBubble(aiMsg,true,false);
+
+  // 35s first-byte timeout
+  const fbTimeout=setTimeout(()=>{if(activeReq===reqObj)ctrl.abort("timeout");},35000);
+  let rafScheduled=false,rawContent="",rawReasoning="";
+
+  const schedulePaint=()=>{
+    if(rafScheduled||activeReq!==reqObj)return;
+    rafScheduled=true;
+    requestAnimationFrame(()=>{
+      rafScheduled=false;
+      if(activeReq===reqObj)updateAiBubble(dom,aiMsg,true,false);
+    });
+  };
+
+  try{
+    const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+      method:"POST",signal:ctrl.signal,
+      headers:{"Authorization":"Bearer "+cfg.groq,"Content-Type":"application/json"},
+      body:JSON.stringify(payloadBody)
+    });
+    clearTimeout(fbTimeout);
+
+    if(!res.ok){
+      const errData=await res.json().catch(()=>({}));
+      const map={401:"Groq API Key ತಪ್ಪಾಗಿದೆ",429:"ಬಳಕೆಯ ಮಿತಿ ಮೀರಿದೆ (ಸ್ವಲ್ಪ ಸಮಯ ಕಾಯಿರಿ)",413:"ಫೈಲ್ ಅಥವಾ ಸಂದೇಶ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ",404:"AI ಮಾಡೆಲ್ ಲಭ್ಯವಿಲ್ಲ"};
+      throw new Error(map[res.status]||errData.error?.message||("API Error "+res.status));
+    }
+
+    const reader=res.body.getReader(),decoder=new TextDecoder();
+    let buffer="";
+
+    const processLine=line=>{
+      const trimmed=line.trim();
+      if(!trimmed.startsWith("data: "))return;
+      const dataStr=trimmed.slice(6);
+      if(dataStr==="[DONE]")return;
+      try{
+        const json=JSON.parse(dataStr);
+        const delta=json.choices?.[0]?.delta||{};
+        if(delta.reasoning)rawReasoning+=delta.reasoning;
+        if(delta.reasoning_content)rawReasoning+=delta.reasoning_content;
+        if(delta.content)rawContent+=delta.content;
+
+        let dispReason=rawReasoning,dispText=rawContent;
+        const tMatch=dispText.match(/<think>([\s\S]*?)(?:<\/think>|$)/i);
+        if(tMatch){
+          if(!dispReason)dispReason=tMatch[1].trim();
+          dispText=dispText.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi,"").trim();
+        }
+        aiMsg.reasoning=dispReason;
+        aiMsg.content=dispText;
+        schedulePaint();
+      }catch(e){}
+    };
+
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split("\n");
+      buffer=lines.pop();
+      lines.forEach(processLine);
+    }
+    if(buffer.trim())processLine(buffer);
+
+    if(activeReq===reqObj){
+      if(!aiMsg.content)aiMsg.content="(ಉತ್ತರ ಖಾಲಿಯಾಗಿದೆ — ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ)";
+      updateAiBubble(dom,aiMsg,false,true);
+      sess.messages.push(aiMsg);
+      saveStore();
+      scrollDown(false);
+      if(fromCall&&callActive){
+        await speak(aiMsg.content,true);
+        if(callActive)startCallListen();
+      }
+    }
+  }catch(err){
+    clearTimeout(fbTimeout);
+    if(activeReq===reqObj){
+      const isTimeout=ctrl.signal.reason==="timeout";
+      if(err.name==="AbortError"&&!isTimeout){
+        if(aiMsg.content){
+          aiMsg.content+="\n\n*(ನಿಂತಿದೆ)*";
+          updateAiBubble(dom,aiMsg,false,true);
+          sess.messages.push(aiMsg);saveStore();
+        }else{
+          dom.row.remove();
+        }
+      }else{
+        aiMsg.content="ದೋಷ: "+(isTimeout?"ಸರ್ವರ್ ಪ್ರತಿಕ್ರಿಯೆ ನಿಧಾನವಾಗಿದೆ (Timeout).":(err.message||"ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."));
+        aiMsg.isError=true;
+        updateAiBubble(dom,aiMsg,false,true);
+        if(fromCall&&callActive){
+          await speak("ಕ್ಷಮಿಸಿ, ಸಂಪರ್ಕದಲ್ಲಿ ತೊಂದರೆಯಾಗಿದೆ.",true);
+          if(callActive)startCallListen();
+        }
+      }
+    }
+  }
+  if(activeReq===reqObj)stopGeneration();
+}
+
+// Rendering & Safe Markdown Formatter (Preserves Code Newlines!)
+function renderBubble(m,isLoading=false,isLastAi=false){
+  const row=document.createElement("div");
+  row.className="row "+(m.role==="user"?"user":"ai");
+  if(m.role==="user"){
+    if(m.att){const a=document.createElement("div");a.className="user-att";a.textContent="📄 "+m.att;row.appendChild(a);}
+    if(m.img){const im=document.createElement("img");im.className="user-img";im.src=m.img;row.appendChild(im);}
+    const b=document.createElement("div");b.className="user-bubble";b.textContent=m.content;row.appendChild(b);
+    msgsEl.appendChild(row);return {row};
+  }
+
+  const thinkBox=document.createElement("div");thinkBox.className="think-box";thinkBox.style.display="none";
+  thinkBox.innerHTML='<div class="think-hdr" onclick="this.parentElement.classList.toggle(\'collapsed\')"><span>🧠 Thinking Process (ಯೋಚನೆಗಳು)</span><span>▾</span></div><div class="think-body"></div>';
+  row.appendChild(thinkBox);
+
+  const bubble=document.createElement("div");bubble.className="ai-bubble";
+  bubble.innerHTML=isLoading?'<span class="typing-dots">ಯೋಚಿಸುತ್ತಿದೆ...</span>':formatMd(m.content);
+  row.appendChild(bubble);
+
+  const imgBox=document.createElement("div");imgBox.className="gen-img-box";imgBox.style.display="none";
+  row.appendChild(imgBox);
+
+  const srcRow=document.createElement("div");srcRow.className="sources-row";
+  row.appendChild(srcRow);
+
+  const actRow=document.createElement("div");actRow.className="act-row";
+  row.appendChild(actRow);
+
+  msgsEl.appendChild(row);
+  const dom={row,thinkBox,thinkBody:thinkBox.querySelector(".think-body"),bubble,imgBox,srcRow,actRow};
+  if(!isLoading)updateAiBubble(dom,m,false,isLastAi);
+  return dom;
+}
+
+function updateAiBubble(dom,m,streaming=false,isLastAi=false){
+  if(m.reasoning){
+    dom.thinkBox.style.display="block";
+    dom.thinkBody.textContent=m.reasoning;
+  }
+  if(m.content){
+    dom.bubble.innerHTML=formatMd(m.content);
+  }else if(streaming&&m.reasoning){
+    dom.bubble.innerHTML='<span class="typing-dots">ಆಳವಾಗಿ ಯೋಚಿಸುತ್ತಿದೆ...</span>';
+  }
+  if(m.imgUrl){
+    dom.imgBox.style.display="block";
+    dom.imgBox.innerHTML=`<img src="${m.imgUrl}" alt="Generated Image" /><div class="act-row"><a class="abtn-sm" href="${m.imgUrl}" download="siddharth-ai-art.jpg" style="text-decoration:none">⬇️ Save</a><button class="abtn-sm" onclick="openPhotoEditor('${m.imgUrl}')">✏️ Edit</button></div>`;
+  }
+  if(m.sources?.length){
+    dom.srcRow.innerHTML=m.sources
+      .filter(s=>/^https?:\/\//i.test(s.url))
+      .map(s=>`<a class="src-pill" href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escHtml(s.title)}</a>`).join("");
+  }
+  if(!streaming){
+    dom.actRow.innerHTML="";
+    if(!m.isError){
+      const bListen=document.createElement("button");bListen.className="abtn-sm";bListen.textContent="🔊 Listen";
+      bListen.onclick=()=>{unlockAudio();speak(m.content,false);};
+      const bCopy=document.createElement("button");bCopy.className="abtn-sm";bCopy.textContent="📋 Copy";
+      bCopy.onclick=()=>{navigator.clipboard?.writeText(m.content);showToast("ಕಾಪಿ ಮಾಡಲಾಗಿದೆ");};
+      const bShare=document.createElement("button");bShare.className="abtn-sm";bShare.textContent="📤 Share";
+      bShare.onclick=()=>{if(navigator.share)navigator.share({title:"Siddharth AI",text:m.content});else{navigator.clipboard?.writeText(m.content);showToast("ಶೇರ್ ಮಾಡಲು ಕಾಪಿ ಆಗಿದೆ");}};
+      dom.actRow.append(bListen,bCopy,bShare);
+    }
+    if(isLastAi){
+      const bRegen=document.createElement("button");bRegen.className="abtn-sm regen-btn";bRegen.textContent="🔄 Retry";
+      bRegen.onclick=()=>retryLastTurn();
+      dom.actRow.appendChild(bRegen);
+    }
+  }
+  scrollDown(false);
+}
+
+function retryLastTurn(){
+  const sess=sessions.find(s=>s.id===currentId);
+  if(!sess||!sess.messages.length)return;
+  if(sess.messages[sess.messages.length-1].role==="assistant"){
+    sess.messages.pop();
+    msgsEl.lastElementChild?.remove();
+  }
+  const lastUser=[...sess.messages].reverse().find(m=>m.role==="user");
+  if(!lastUser)return;
+  if(lastUser.img)attachedImg=lastUser.img;
+  sendMessage(lastUser.content,false,true);
+}
+
+// Safe Markdown: Extracts code blocks FIRST so newlines & characters stay 100% intact
+function formatMd(raw){
+  if(!raw)return "";
+  const codeBlocks=[];
+  let text=raw.replace(/```(\w*)\n?([\s\S]*?)```/g,(match,lang,code)=>{
+    const idx=codeBlocks.length;
+    codeBlocks.push({lang:lang||"code",code:code.replace(/\n$/,"")});
+    return `\uE000CODE${idx}\uE000`;
+  });
+
+  text=escHtml(text);
+  text=text.replace(/^###\s+(.+)$/gm,"<h4>$1</h4>");
+  text=text.replace(/^##\s+(.+)$/gm,"<h3>$1</h3>");
+  text=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  text=text.replace(/`([^`]+)`/g,'<code style="background:#25272b;padding:2px 6px;border-radius:6px">$1</code>');
+  text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  text=text.replace(/\n/g,"<br>");
+
+  text=text.replace(/\uE000CODE(\d+)\uE000/g,(m,idx)=>{
+    const blk=codeBlocks[Number(idx)];
+    const isHtml=/html|<!doctype|<div|<style|<script/i.test(blk.lang+blk.code);
+    const b64=btoa(unescape(encodeURIComponent(blk.code)));
+    return `<div class="code-wrap"><div class="code-hdr"><span>${escHtml(blk.lang)}</span><div class="code-btns">${isHtml?`<button class="cbtn" data-b64="${b64}" onclick="previewCode(this)">▶️ Run</button>`:""}<button class="cbtn" data-b64="${b64}" onclick="copyCode(this)">Copy</button></div></div><pre>${escHtml(blk.code)}</pre></div>`;
+  });
+  return text;
+}
+
+function decodeB64(b64){return decodeURIComponent(escape(atob(b64)));}
+function copyCode(btn){
+  navigator.clipboard?.writeText(decodeB64(btn.dataset.b64));
+  showToast("ಕೋಡ್ ಕಾಪಿ ಆಗಿದೆ");
+}
+function previewCode(btn){
+  document.getElementById("preview-frame").srcdoc=decodeB64(btn.dataset.b64);
+  document.getElementById("preview-modal").classList.add("open");
+}
+
+// Audio Unlock & Awaitable Speak (Prevents Call Self-Listening & iOS Block)
+function unlockAudio(){
+  try{
+    sharedAudio.src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    sharedAudio.play().catch(()=>{});
+  }catch(e){}
+}
+
+function stopAudio(){
+  isSpeaking=false;
+  try{sharedAudio.pause();sharedAudio.onended=null;sharedAudio.onerror=null;}catch(e){}
+  try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}
+}
+
+async function speak(raw,inCall=false){
+  stopAudio();
+  const clean=(raw||"").replace(/```[\s\S]*?```/g," code ").replace(/https?:\/\/\S+/g,"").replace(/[*#_`>]/g,"").trim();
+  if(!clean)return;
+
+  isSpeaking=true;
+  if(inCall){
+    document.getElementById("call-status").textContent="Speaking...";
+    document.getElementById("call-orb").classList.remove("pulse");
+  }
+
+  const isKn=/[\u0C80-\u0CFF]/.test(clean);
+  const cfg=getCfg();
+  const clampedSpeed=Math.min(1.5,Math.max(0.6,Number(cfg.speed)||1.0));
+
+  if(cfg.cart){
+    const tryCartesia=async(modelId)=>{
+      const body={
+        model_id:modelId,
+        transcript:clean,
+        voice:{id:cfg.vid||DEFAULT_VID},
+        generation_config:{speed:clampedSpeed},
+        output_format:{container:"mp3",bit_rate:128000,sample_rate:44100}
+      };
+      if(modelId==="sonic-3.6")body.locale=isKn?"kn":"en";
+      else body.language=isKn?"kn":"en";
+
+      return fetch("https://api.cartesia.ai/tts/bytes",{
+        method:"POST",
+        headers:{"X-API-Key":cfg.cart,"Cartesia-Version":"2026-08-14","Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      });
+    };
+
+    try{
+      let res=await tryCartesia("sonic-3.6");
+      if(res.status>=400&&res.status<500)res=await tryCartesia("sonic-3.5");
+      if(res.ok){
+        const url=URL.createObjectURL(await res.blob());
+        await new Promise(resolve=>{
+          sharedAudio.src=url;
+          sharedAudio.onended=()=>{URL.revokeObjectURL(url);isSpeaking=false;resolve();};
+          sharedAudio.onerror=()=>{URL.revokeObjectURL(url);isSpeaking=false;resolve();};
+          sharedAudio.play().catch(()=>{isSpeaking=false;resolve();});
+        });
+        return;
+      }else{
+        showToast("Cartesia ಧ್ವನಿ ದೋಷ ("+res.status+") — ಫೋನ್ ಧ್ವನಿ ಬಳಸುತ್ತಿದೆ");
+      }
+    }catch(e){
+      showToast("Cartesia ಸಂಪರ್ಕ ವಿಫಲ — ಫೋನ್ ಧ್ವನಿ ಬಳಸುತ್ತಿದೆ");
+    }
+  }
+
+  if("speechSynthesis" in window){
+    await new Promise(resolve=>{
+      const u=new SpeechSynthesisUtterance(clean);
+      u.lang=isKn?"kn-IN":"en-US";
+      u.rate=clampedSpeed;
+      u.onend=()=>{isSpeaking=false;resolve();};
+      u.onerror=()=>{isSpeaking=false;resolve();};
+      window.speechSynthesis.speak(u);
+    });
+  }
+  isSpeaking=false;
+}
+
+// Dictation Mic (Separate from Call Mic)
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast("ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ ಬೆಂಬಲವಿಲ್ಲ (Chrome ಬಳಸಿ)");return;}
+  if(dictationRec){dictationRec.stop();dictationRec=null;return;}
+  const r=new SR();r.lang=micLang;r.interimResults=true;
+  const btn=document.getElementById("mic-btn");
+  r.onstart=()=>{dictationRec=r;btn.classList.add("mic-on");};
+  r.onresult=e=>{
+    let transcript="";
+    for(let i=0;i<e.results.length;i++)transcript+=e.results[i][0].transcript;
+    inpEl.value=transcript;autoResize(inpEl);
+    if(e.results[e.results.length-1].isFinal){
+      r.stop();
+      sendMessage();
+    }
+  };
+  r.onerror=e=>{
+    dictationRec=null;btn.classList.remove("mic-on");
+    if(e.error==="not-allowed")showToast("ಮೈಕ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ");
+    else if(e.error!=="aborted"&&e.error!=="no-speech")showToast("ಮೈಕ್ ದೋಷ: "+e.error);
+  };
+  r.onend=()=>{dictationRec=null;btn.classList.remove("mic-on");};
+  r.start();
+}
+
+// Hands-Free Live Call Mode
+function startLiveCall(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast("Live Call ಗೆ Google Chrome ಬಳಸಿ");return;}
+  if(!getCfg().groq){openSettings();showToast("ಮೊದಲು Groq API Key ಹಾಕಿ");return;}
+  unlockAudio();
+  callActive=true;
+  document.getElementById("call-screen").classList.add("open");
+  startCallListen();
+}
+
+function startCallListen(){
+  if(!callActive||isGenerating||isSpeaking)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(callRec){try{callRec.abort();}catch(e){}}
+  const r=new SR();r.lang=micLang;r.interimResults=true;
+  let heardFinal=false;
+  document.getElementById("call-status").textContent="Listening ("+(micLang==="kn-IN"?"ಕನ್ನಡ":"English")+")...";
+  document.getElementById("call-orb").classList.add("pulse");
+
+  r.onresult=e=>{
+    let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+    document.getElementById("call-caption").textContent=t;
+    if(e.results[e.results.length-1].isFinal&&t.trim()){
+      heardFinal=true;
+      r.stop();
+      document.getElementById("call-status").textContent="Thinking...";
+      document.getElementById("call-orb").classList.remove("pulse");
+      sendMessage(t.trim(),true,false);
+    }
+  };
+  r.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      showToast("ಮೈಕ್ ಅನುಮತಿ ಬೇಕಾಗಿದೆ");
+      endLiveCall();
+    }
+  };
+  r.onend=()=>{
+    if(callActive&&!heardFinal&&!isGenerating&&!isSpeaking){
+      setTimeout(startCallListen,300);
+    }
+  };
+  callRec=r;
+  try{r.start();}catch(e){}
+}
+
+function endLiveCall(){
+  callActive=false;
+  if(callRec){try{callRec.abort();}catch(e){}callRec=null;}
+  stopAudio();stopGeneration();
+  document.getElementById("call-screen").classList.remove("open");
+}
+
+function escHtml(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function scrollDown(force=false){
+  const m=document.getElementById("main-scroll");
+  const nearBottom=(m.scrollHeight-m.scrollTop-m.clientHeight)<130;
+  if(force||nearBottom)m.scrollTop=m.scrollHeight;
+}
+</script>
+</body>
+</html>
