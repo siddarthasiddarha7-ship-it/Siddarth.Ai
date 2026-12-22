@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="kn" style="background:#0d0d0d;color:#ececec">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0d0d">
+<title>galaxy AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d0d;--sf:#171717;--el:#242424;--hv:#2f2f2f;--bd:#2c2c2c;--tx:#ececec;--sb:#9b9b9b;--ac:#60a5fa;--dg:#f28b82;--vh:100dvh}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Kannada",sans-serif;font-size:14.5px;line-height:1.6;height:var(--vh);width:100%;overflow:hidden;display:flex;flex-direction:column}
+button,input,textarea,select{font-family:inherit;color:inherit}
+header{height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;border-bottom:1px solid #1e1e1e}
+header button{width:38px;height:38px;border:0;border-radius:50%;background:none;font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+header button:active{background:var(--el)}
+#mode{flex:1;max-width:170px;margin:0 auto;background:transparent;border:0;font-size:16px;font-weight:600;text-align:center;padding:6px;border-radius:10px;cursor:pointer;outline:none}
+#mode option{background:var(--sf);color:var(--tx)}
+.hr{display:flex;gap:2px}
+main{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:720px;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column}
+#home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 6px 26px}
+#home.hide{display:none}
+#home h1{font-size:20px;font-weight:600;margin-bottom:6px}
+#home p{font-size:13.5px;color:var(--sb);margin-bottom:18px}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:400px}
+#chips button{background:var(--sf);border:1px solid var(--bd);font-size:12.5px;padding:8px 13px;border-radius:18px;cursor:pointer}
+#chips button:active{background:var(--el)}
+#messages{display:none;flex-direction:column;gap:18px}
+#messages.on{display:flex}
+.mu{align-self:flex-end;max-width:84%;background:var(--el);padding:10px 14px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ma{align-self:flex-start;width:100%;overflow-wrap:anywhere}
+details.tk{background:var(--sf);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.tk.hide{display:none}
+details.tk summary{cursor:pointer;padding:7px 12px;font-size:12px;font-weight:600;color:var(--sb);user-select:none}
+.tb{padding:8px 12px 10px;font-size:12.5px;color:var(--sb);white-space:pre-wrap;border-top:1px solid #242424;max-height:240px;overflow-y:auto}
+.ab.typ{color:var(--sb)}
+.ab.err{color:var(--dg)}
+.ab a{color:var(--ac);text-decoration:underline;word-break:break-word}
+.ab code{background:var(--el);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Menlo,monospace;font-size:12.8px}
+.cb{background:var(--sf);border:1px solid var(--bd);border-radius:12px;margin:10px 0;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#202020;font-size:11.5px;color:var(--sb)}
+.cc{background:var(--hv);border:0;color:var(--tx);padding:3px 9px;border-radius:6px;font-size:11.5px;cursor:pointer}
+.cb pre{padding:10px 12px;overflow-x:auto;white-space:pre}
+.cb pre code{background:none;padding:0;font-size:12.5px;line-height:1.5;color:#e5e5e5}
+.acts{display:flex;gap:4px;margin-top:6px}
+.act{height:30px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--sb);font-size:12px;cursor:pointer}
+.act:active{background:var(--el);color:var(--tx)}
+footer{width:100%;max-width:720px;margin:0 auto;padding:4px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);flex-shrink:0}
+#status{min-height:16px;font-size:11.5px;color:var(--sb);text-align:center;margin-bottom:4px}
+#composer{display:flex;align-items:flex-end;background:var(--el);border:1px solid #303030;border-radius:26px;padding:6px 6px 6px 14px;gap:6px}
+#input{flex:1;min-width:0;background:none;border:0;outline:none;resize:none;font-size:16px;line-height:1.4;padding:7px 0;max-height:116px}
+#input::placeholder{color:var(--sb)}
+#send{width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#0d0d0d;font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0}
+#send.stop{font-size:12px}
+footer small{display:block;text-align:center;font-size:10.5px;color:#707070;margin-top:6px}
+dialog{border:0;padding:0;background:none;color:var(--tx);max-width:none;max-height:none}
+dialog:not([open]):not(.open){display:none}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog.open{display:flex;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60}
+#drawer{width:min(290px,84vw);height:100%;margin:0}
+#drawer .di{width:100%;height:100%;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));gap:10px}
+#prefs,#persona{width:100%;height:100%;margin:0;align-items:center;justify-content:center;padding:16px}
+#prefs[open],#persona[open],#prefs.open,#persona.open{display:flex}
+#prefs .di,#persona .di{width:100%;max-width:410px;max-height:88vh;overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.bar h2{font-size:16px;font-weight:600}
+.bar button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--sb);font-size:17px;cursor:pointer}
+dialog label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sb)}
+dialog input,dialog textarea{width:100%;background:var(--el);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:16px;outline:none}
+.hint{font-size:11.5px;color:var(--sb);line-height:1.45;margin-top:-4px}
+.bp,.bs{width:100%;min-height:40px;border:0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.bp{background:#fff;color:#0d0d0d}
+.bs{background:var(--el);color:var(--tx);border:1px solid var(--bd)}
+#history{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.hrow{display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px}
+.hrow.act{background:var(--el)}
+.hop{flex:1;min-width:0;background:none;border:0;text-align:left;padding:8px;cursor:pointer}
+.ht{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm{font-size:11px;color:var(--sb)}
+.hdel{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--sb);cursor:pointer}
+.dt{border-top:1px solid var(--bd);padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--hv);border:1px solid var(--bd);padding:8px 14px;border-radius:14px;font-size:12.5px;max-width:88vw;text-align:center;z-index:90;display:none}
+#toast.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu" type="button" aria-label="History">☰</button>
+  <select id="mode" aria-label="Model mode">
+    <option value="chat">Fast / Chat</option>
+    <option value="deep">Deep / Reasoner</option>
+  </select>
+  <div class="hr">
+    <button id="settings" type="button" aria-label="Settings">⚙</button>
+    <button id="new" type="button" aria-label="New chat">✎</button>
+  </div>
+</header>
+
+<main id="scroll">
+  <section id="home">
+    <h1>✦ galaxy AI</h1>
+    <p>What can I help you with?</p>
+    <div id="chips">
+      <button type="button">Explain a topic simply</button>
+      <button type="button">Help me study</button>
+      <button type="button">Write in Kannada</button>
+      <button type="button">Brainstorm ideas</button>
+    </div>
+  </section>
+  <section id="messages" aria-live="polite"></section>
+</main>
+
+<footer>
+  <div id="status" role="status"></div>
+  <form id="composer">
+    <textarea id="input" rows="1" enterkeyhint="send" placeholder="Ask galaxy AI…" aria-label="Message"></textarea>
+    <button id="send" type="submit" aria-label="Send">↑</button>
+  </form>
+  <small>AI can make mistakes. Check important information.</small>
+</footer>
+
+<dialog id="drawer">
+  <div class="di">
+    <div class="bar"><h2>History</h2><button type="button" data-close="drawer">✕</button></div>
+    <button id="fresh" type="button" class="bp">＋ New chat</button>
+    <input id="q" type="search" placeholder="ಚಾಟ್ ಹುಡುಕಿ…">
+    <div id="history"></div>
+    <div class="dt">
+      <button id="exp" type="button" class="bs">Export JSON</button>
+      <button id="imp" type="button" class="bs">Import JSON</button>
+      <input id="impFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="prefs">
+  <form id="prefsForm" class="di">
+    <div class="bar"><h2>Settings</h2><button type="button" data-close="prefs">✕</button></div>
+    <label>DeepSeek API key<input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-…"></label>
+    <p class="hint">ಈ ಬ್ರೌಸರ್‌ನ localStorage ನಲ್ಲಿ ಮಾತ್ರ ಸೇವ್ ಆಗುತ್ತದೆ.</p>
+    <label>API endpoint<input id="endpoint" type="url" autocomplete="off" spellcheck="false" required></label>
+    <label>Chat model (Fast)<input id="chatModel" type="text" autocomplete="off" spellcheck="false" required></label>
+    <label>Reasoner model (Deep)<input id="deepModel" type="text" autocomplete="off" spellcheck="false" required></label>
+    <p class="hint">ಡೀಫಾಲ್ಟ್: deepseek-flash (DeepSeek V4.1 Flash). ಬೇಕಿದ್ದರೆ deepseek-v4-pro ಹಾಕಬಹುದು.</p>
+    <button type="button" id="personaBtn" class="bs">Edit AI memory / persona</button>
+    <button type="submit" class="bp">Save settings</button>
+  </form>
+</dialog>
+
+<dialog id="persona">
+  <form id="personaForm" class="di">
+    <div class="bar"><h2>AI memory / persona</h2><button type="button" data-close="persona">✕</button></div>
+    <label>Instructions<textarea id="instructions" rows="6"></textarea></label>
+    <button type="submit" class="bp">Save persona</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+const K={p:"gx_p",m:"gx_m",c:"gx_c",a:"gx_a"};
+const DP={apiKey:"",endpoint:"https://api.deepseek.com/chat/completions",chatModel:"deepseek-flash",deepModel:"deepseek-flash"};
+const DM="You are galaxy AI, a friendly buddy. Reply in simple, clear Kannada when asked in Kannada, otherwise clear English.";
+const $=id=>document.getElementById(id);
+const isTouch=("ontouchstart"in window)||navigator.maxTouchPoints>0;
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return 1}catch(e){toast("Storage ತುಂಬಿದೆ");return 0}};
+const ld=(k,f)=>{try{return JSON.parse(lsGet(k))||f}catch(e){return f}};
+
+let prefs={...DP,...ld(K.p,{})};
+let persona=lsGet(K.m).trim()||DM;
+let chats=ld(K.c,[]).filter(c=>c&&c.id&&Array.isArray(c.messages));
+let activeId=lsGet(K.a),req=null,tT=null;
+
+const syncVh=()=>{const h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty("--vh",h+"px")};
+if(window.visualViewport)visualViewport.addEventListener("resize",syncVh);
+addEventListener("resize",syncVh);syncVh();
+
+const toast=m=>{const el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>el.classList.remove("on"),2600)};
+const openDlg=d=>{typeof d.showModal==="function"?(!d.open&&d.showModal()):d.classList.add("open")};
+const closeDlg=d=>{if(typeof d.close==="function"&&d.open)d.close();d.classList.remove("open")};
+const persist=()=>{chats=chats.slice(0,60);lsSet(K.c,JSON.stringify(chats));lsSet(K.a,activeId||"")};
+const cur=()=>chats.find(c=>c.id===activeId)||null;
+const okUrl=s=>{try{const u=new URL(s);return u.protocol==="https:"||(u.protocol==="http:"&&/^(localhost|127\.0\.0\.1)$/.test(u.hostname))}catch(e){return 0}};
+const isDs=s=>{try{return/(^|\.)deepseek\.com$/i.test(new URL(s).hostname)}catch(e){return 0}};
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const near=()=>{const el=$("scroll");return el.scrollHeight-el.scrollTop-el.clientHeight<120};
+const goBottom=f=>{const el=$("scroll");if(f||near())el.scrollTop=el.scrollHeight};
+const resize=()=>{const i=$("input");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,116)+"px"};
+const setBtn=()=>{const b=$("send");b.textContent=req?"■":"↑";b.classList.toggle("stop",!!req);b.setAttribute("aria-label",req?"Stop":"Send")};
+
+function cp(txt,msg){
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>fb(txt,msg))}else fb(txt,msg);
+}
+function fb(txt,msg){
+  try{const t=document.createElement("textarea");t.value=txt;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast(msg)}catch(e){toast("ಕಾಪಿ ಆಗಲಿಲ್ಲ")}
+}
+
+function md(raw){
+  const bl=[],il=[],lk=[];
+  let s=String(raw||"").replace(/\u0000/g,"").replace(/\r\n?/g,"\n");
+  s=s.replace(/```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g,(_,l,c)=>{bl.push({l:l||"code",c:c.replace(/\n$/,"")});return"\n\u0000B"+(bl.length-1)+"\u0000\n"});
+  s=s.replace(/```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*)$/,(_,l,c)=>{bl.push({l:l||"code",c});return"\n\u0000B"+(bl.length-1)+"\u0000\n"});
+  s=s.replace(/`([^`]+)`/g,(_,c)=>{il.push(c);return"\u0000I"+(il.length-1)+"\u0000"});
+  s=s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t,u)=>{lk.push({t,u});return"\u0000L"+(lk.length-1)+"\u0000"});
+  s=esc(s).replace(/\*\*([^*\n]+?)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/\n*\u0000B(\d+)\u0000\n*/g,"\u0000B$1\u0000").replace(/\n/g,"<br>");
+  s=s.replace(/\u0000L(\d+)\u0000/g,(_,i)=>'<a href="'+esc(lk[i].u)+'" target="_blank" rel="noopener noreferrer">'+esc(lk[i].t)+'</a>');
+  s=s.replace(/\u0000I(\d+)\u0000/g,(_,i)=>"<code>"+esc(il[i])+"</code>");
+  return s.replace(/\u0000B(\d+)\u0000/g,(_,i)=>'<div class="cb"><div class="ch"><span>'+esc(bl[i].l)+'</span><button type="button" class="cc">Copy</button></div><pre><code>'+esc(bl[i].c)+"</code></pre></div>");
+}
+
+function splitTk(raw){
+  const parts=[];
+  let a=String(raw||"").replace(/<think>([\s\S]*?)<\/think>/gi,(_,t)=>{if(t.trim())parts.push(t.trim());return""});
+  let open=0,idx=a.toLowerCase().indexOf("<think>");
+  if(idx>-1){const tl=a.slice(idx+7);if(tl.trim())parts.push(tl.trim());a=a.slice(0,idx);open=1}
+  return{tk:parts.join("\n\n"),ans:a.replace(/^\s+/,""),open};
+}
+
+function mkActs(idx,m,last){
+  const d=document.createElement("div");d.className="acts";
+  if(!m.err&&m.content){const b=document.createElement("button");b.type="button";b.className="act";b.dataset.a="cp";b.dataset.i=idx;b.textContent="Copy";d.appendChild(b)}
+  if(last){const b=document.createElement("button");b.type="button";b.className="act";b.dataset.a="rt";b.textContent="↻ Retry";d.appendChild(b)}
+  return d;
+}
+
+function mkAi(idx,m,last){
+  const r=document.createElement("div");r.className="ma";r.dataset.i=idx;
+  const dt=document.createElement("details");dt.className="tk"+(m.rs?"":" hide");
+  const sm=document.createElement("summary");sm.textContent="ಯೋಚನೆ (Reasoning)";
+  const tb=document.createElement("div");tb.className="tb";tb.textContent=m.rs||"";
+  dt.append(sm,tb);
+  const bd=document.createElement("div");bd.className="ab"+(m.err?" err":"");
+  m.err?bd.textContent=m.content:bd.innerHTML=md(m.content);
+  r.append(dt,bd,mkActs(idx,m,last));
+  return{r,dt,sm,tb,bd};
+}
+
+function renderChat(){
+  const c=cur(),ms=$("messages");ms.innerHTML="";
+  if(!c||!c.messages.length){$("home").classList.remove("hide");ms.classList.remove("on");return}
+  $("home").classList.add("hide");ms.classList.add("on");
+  if(c.mode==="chat"||c.mode==="deep")$("mode").value=c.mode;
+  c.messages.forEach((m,i)=>{
+    if(m.role==="user"){const u=document.createElement("div");u.className="mu";u.textContent=m.content;ms.appendChild(u)}
+    else ms.appendChild(mkAi(i,m,i===c.messages.length-1).r);
+  });
+  goBottom(1);
+}
+
+function renderHist(){
+  const q=($("q").value||"").trim().toLowerCase(),hl=$("history");hl.innerHTML="";
+  const list=chats.filter(c=>!q||(c.title||"").toLowerCase().includes(q)||c.messages.some(m=>(m.content||"").toLowerCase().includes(q)));
+  if(!list.length){hl.innerHTML='<div style="color:var(--sb);font-size:12.5px;text-align:center;padding:20px">ಚಾಟ್ ಇಲ್ಲ</div>';return}
+  list.forEach(c=>{
+    const row=document.createElement("div");row.className="hrow"+(c.id===activeId?" act":"");
+    const op=document.createElement("button");op.type="button";op.className="hop";op.dataset.id=c.id;
+    const t=document.createElement("div");t.className="ht";t.textContent=c.title||"New chat";
+    const mt=document.createElement("div");mt.className="hm";mt.textContent=(c.mode==="deep"?"Deep":"Fast");
+    op.append(t,mt);
+    const del=document.createElement("button");del.type="button";del.className="hdel";del.dataset.del=c.id;del.textContent="✕";
+    row.append(op,del);hl.appendChild(row);
+  });
+}
+
+function stopGen(){
+  if(!req)return setBtn();
+  const q=req;req=null;clearTimeout(q.tm);setBtn();$("status").textContent="";
+  try{q.ac.abort("stop")}catch(e){}
+  const p=splitTk(q.raw),rs=[q.rs.trim(),p.tk].filter(Boolean).join("\n\n");
+  if(!p.ans&&!rs){q.n.r.remove();return toast("ನಿಲ್ಲಿಸಲಾಗಿದೆ")}
+  const c=chats.find(x=>x.id===q.cid);
+  if(c){
+    const m={role:"assistant",content:p.ans?p.ans+"\n\n*(ನಿಂತಿದೆ)*":"*(ನಿಲ್ಲಿಸಲಾಗಿದೆ)*",rs};
+    c.messages.push(m);c.updatedAt=Date.now();persist();renderHist();
+    const i=c.messages.length-1;q.n.r.dataset.i=i;q.n.bd.classList.remove("typ");q.n.bd.innerHTML=md(m.content);
+    if(rs){q.n.dt.classList.remove("hide");q.n.sm.textContent="ಯೋಚನೆ (Reasoning)";q.n.tb.textContent=rs}
+    q.n.r.querySelector(".acts")?.replaceWith(mkActs(i,m,1));
+  }
+}
+
+function newChat(){stopGen();activeId="";lsSet(K.a,"");$("status").textContent="";renderChat();renderHist()}
+
+function retry(){
+  if(req)stopGen();
+  const c=cur();if(!c?.messages.length)return;
+  if(c.messages[c.messages.length-1].role==="assistant")c.messages.pop();
+  const u=[...c.messages].reverse().find(m=>m.role==="user");
+  if(!u)return;persist();renderChat();send(u.content,1);
+}
+
+const httpErr=(st,d)=>({401:"API Key ತಪ್ಪಾಗಿದೆ (401)",402:"DeepSeek ಬ್ಯಾಲೆನ್ಸ್ ಇಲ್ಲ (402)",404:"Model ಹೆಸರು/URL ತಪ್ಪಾಗಿದೆ (404)",429:"ಮಿತಿ ಮೀರಿದೆ (429), ಕಾಯಿರಿ"}[st]||(st>=500?"ಸರ್ವರ್ ದೋಷ ("+st+")":(d||"HTTP "+st)));
+
+async function send(text,isRetry){
+  const txt=String(text||"").trim();if(!txt)return;
+  if(!prefs.apiKey){openDlg($("prefs"));return toast("ಮೊದಲು Settings ನಲ್ಲಿ DeepSeek API Key ಹಾಕಿ")}
+  if(!okUrl(prefs.endpoint)){openDlg($("prefs"));return toast("ಸರಿಯಾದ https:// URL ಹಾಕಿ")}
+  if(req)stopGen();
+
+  let c=cur();const mode=$("mode").value==="deep"?"deep":"chat";
+  const model=mode==="deep"?prefs.deepModel:prefs.chatModel;
+  if(!c){c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:txt.slice(0,40),mode,updatedAt:Date.now(),messages:[]};chats.unshift(c);activeId=c.id}
+  else{c.mode=mode;c.updatedAt=Date.now()}
+  if(!isRetry)c.messages.push({role:"user",content:txt});
+  persist();
+
+  $("home").classList.add("hide");$("messages").classList.add("on");
+  if(!isRetry){const u=document.createElement("div");u.className="mu";u.textContent=txt;$("messages").appendChild(u)}
+  $("messages").querySelectorAll('[data-a="rt"]').forEach(b=>b.remove());
+
+  const n=mkAi(-1,{content:"",rs:""},0);
+  n.bd.textContent=mode==="deep"?"ಆಳವಾಗಿ ಯೋಚಿಸುತ್ತಿದೆ…":"ಯೋಚಿಸುತ್ತಿದೆ…";n.bd.classList.add("typ");
+  $("messages").appendChild(n.r);goBottom(1);
+
+  const ac=new AbortController();
+  const q={ac,cid:c.id,n,raw:"",rs:"",tm:null,raf:0};req=q;setBtn();$("status").textContent=model+" • ಬರುತ್ತಿದೆ…";
+  const arm=()=>{clearTimeout(q.tm);q.tm=setTimeout(()=>{if(req===q)ac.abort("timeout")},45000)};arm();
+
+  const paint=()=>{
+    if(req!==q)return;
+    const p=splitTk(q.raw),rs=[q.rs.trim(),p.tk].filter(Boolean).join("\n\n");
+    if(rs){n.dt.classList.remove("hide");n.sm.textContent=p.open||!p.ans?"ಯೋಚಿಸುತ್ತಿದೆ…":"ಯೋಚನೆ (Reasoning)";n.tb.textContent=rs}
+    if(p.ans){n.bd.classList.remove("typ");n.bd.innerHTML=md(p.ans)}
+    goBottom(0);
+  };
+  const sched=()=>{if(!q.raf&&req===q){q.raf=1;requestAnimationFrame(()=>{q.raf=0;paint()})}};
+
+  const body={model,messages:[{role:"system",content:persona},...c.messages.filter(m=>!m.err&&m.content).slice(-16).map(m=>({role:m.role,content:m.content}))],stream:true};
+  if(isDs(prefs.endpoint))body.reasoning_effort=mode==="deep"?"high":"none";
+
+  try{
+    const res=await fetch(prefs.endpoint,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+prefs.apiKey},body:JSON.stringify(body)});
+    arm();
+    if(!res.ok){let d="";try{d=(await res.json())?.error?.message||""}catch(e){}throw new Error(httpErr(res.status,d))}
+    if((res.headers.get("content-type")||"").includes("application/json")){
+      const j=await res.json(),mg=j.choices?.[0]?.message||{};q.rs=mg.reasoning_content||"";q.raw=mg.content||"";
+    }else{
+      const rd=res.body.getReader(),dec=new TextDecoder();let buf="";
+      const onL=l=>{const t=l.trim();if(!t.startsWith("data:"))return;const s=t.slice(5).trim();if(!s||s==="[DONE]")return;try{const d=JSON.parse(s).choices?.[0]?.delta||{};if(d.reasoning_content)q.rs+=d.reasoning_content;if(d.content)q.raw+=d.content;sched()}catch(e){}};
+      while(true){const{done,value}=await rd.read();if(done)break;arm();buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();ls.forEach(onL)}
+      buf+=dec.decode();if(buf.trim())onL(buf);
+    }
+    if(req!==q)return;clearTimeout(q.tm);req=null;setBtn();$("status").textContent="";
+    const p=splitTk(q.raw),rs=[q.rs.trim(),p.tk].filter(Boolean).join("\n\n");
+    const m=p.ans?{role:"assistant",content:p.ans,rs}:{role:"assistant",content:"ಉತ್ತರ ಖಾಲಿಯಾಗಿದೆ — Retry ಒತ್ತಿ",rs,err:1};
+    c.messages.push(m);c.updatedAt=Date.now();persist();renderHist();
+    const i=c.messages.length-1;n.r.dataset.i=i;
+    if(rs){n.dt.classList.remove("hide");n.sm.textContent="ಯೋಚನೆ (Reasoning)";n.tb.textContent=rs}
+    n.bd.classList.remove("typ");m.err?(n.bd.classList.add("err"),n.bd.textContent=m.content):n.bd.innerHTML=md(m.content);
+    n.r.querySelector(".acts")?.replaceWith(mkActs(i,m,1));goBottom(0);
+  }catch(e){
+    if(req!==q)return;clearTimeout(q.tm);req=null;setBtn();$("status").textContent="";
+    const msg=ac.signal.reason==="timeout"?"Timeout — ಸರ್ವರ್ ನಿಧಾನವಾಗಿದೆ":e?.name==="TypeError"?"ಸಂಪರ್ಕ ವಿಫಲ — ಇಂಟರ್ನೆಟ್ ಅಥವಾ CORS ನಿರ್ಬಂಧ ಇರಬಹುದು":(e?.message||"ದೋಷ ಉಂಟಾಗಿದೆ");
+    const m={role:"assistant",content:msg,err:1};c.messages.push(m);c.updatedAt=Date.now();persist();renderHist();
+    const i=c.messages.length-1;n.r.dataset.i=i;n.bd.classList.remove("typ");n.bd.classList.add("err");n.bd.textContent=msg;
+    n.r.querySelector(".acts")?.replaceWith(mkActs(i,m,1));goBottom(0);
+  }
+}
+
+$("menu").onclick=()=>{renderHist();openDlg($("drawer"))};
+$("settings").onclick=()=>{$("key").value=prefs.apiKey;$("endpoint").value=prefs.endpoint;$("chatModel").value=prefs.chatModel;$("deepModel").value=prefs.deepModel;openDlg($("prefs"))};
+$("new").onclick=newChat;
+$("fresh").onclick=()=>{closeDlg($("drawer"));newChat()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeDlg($(b.dataset.close)));
+["drawer","prefs","persona"].forEach(id=>{const d=$(id);d.onclick=e=>{if(e.target===d)closeDlg(d)}});
+$("personaBtn").onclick=()=>{closeDlg($("prefs"));$("instructions").value=persona;openDlg($("persona"))};
+$("prefsForm").onsubmit=e=>{
+  e.preventDefault();const ep=$("endpoint").value.trim(),cm=$("chatModel").value.trim(),dm=$("deepModel").value.trim();
+  if(!okUrl(ep))return toast("ಸರಿಯಾದ https:// URL ಹಾಕಿ");
+  prefs={apiKey:$("key").value.trim(),endpoint:ep,chatModel:cm||"deepseek-flash",deepModel:dm||"deepseek-flash"};
+  if(lsSet(K.p,JSON.stringify(prefs))){closeDlg($("prefs"));toast("Settings ಸೇವ್ ಆಗಿದೆ!")}
+};
+$("personaForm").onsubmit=e=>{e.preventDefault();persona=$("instructions").value.trim()||DM;if(lsSet(K.m,persona)){closeDlg($("persona"));toast("Persona ಸೇವ್ ಆಗಿದೆ!")}};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b)send(b.textContent.trim(),0)};
+$("composer").onsubmit=e=>{e.preventDefault();if(req)return stopGen();const t=$("input").value.trim();if(!t)return;if(!prefs.apiKey){openDlg($("prefs"));return toast("ಮೊದಲು Settings ನಲ್ಲಿ API Key ಹಾಕಿ")}$("input").value="";resize();send(t,0)};
+$("input").oninput=resize;
+$("input").onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"&&!e.shiftKey&&!isTouch){e.preventDefault();$("composer").requestSubmit?$("composer").requestSubmit():$("composer").dispatchEvent(new Event("submit",{cancelable:true}))}};
+$("messages").onclick=e=>{
+  const cc=e.target.closest(".cc");if(cc)return cp(cc.closest(".cb")?.querySelector("code")?.textContent||"","ಕೋಡ್ ಕಾಪಿ ಆಗಿದೆ");
+  const ab=e.target.closest("[data-a]");if(!ab)return;
+  if(ab.dataset.a==="rt")retry();else if(ab.dataset.a==="cp"){const m=cur()?.messages[+ab.dataset.i];if(m)cp(m.content,"ಕಾಪಿ ಆಗಿದೆ")}
+};
+$("q").oninput=renderHist;
+$("history").onclick=e=>{
+  const d=e.target.closest("[data-del]");
+  if(d){if(activeId===d.dataset.del){stopGen();activeId=""}chats=chats.filter(c=>c.id!==d.dataset.del);persist();renderHist();renderChat();return toast("ಅಳಿಸಲಾಗಿದೆ")}
+  const o=e.target.closest("[data-id]");
+  if(o){if(o.dataset.id!==activeId){stopGen();activeId=o.dataset.id;lsSet(K.a,activeId);renderChat()}closeDlg($("drawer"))}
+};
+$("exp").onclick=()=>{
+  const b=new Blob([JSON.stringify({app:"galaxy AI",persona,chats},null,2)],{type:"application/json"});
+  const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="galaxy-ai-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("ಬ್ಯಾಕಪ್ ಡೌನ್‌ಲೋಡ್ (API ಕೀ ಬಿಟ್ಟು)");
+};
+$("imp").onclick=()=>$("impFile").click();
+$("impFile").onchange=e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    try{const d=JSON.parse(String(r.result||""));if(!Array.isArray(d.chats))throw 0;let n=0;const ids=new Set(chats.map(c=>c.id));
+    d.chats.forEach(c=>{if(c?.id&&Array.isArray(c.messages)&&!ids.has(c.id)){chats.push(c);ids.add(c.id);n++}});
+    chats.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(typeof d.persona==="string"&&d.persona.trim()){persona=d.persona.trim();lsSet(K.m,persona)}
+    persist();renderHist();renderChat();toast(n+" ಚಾಟ್ ಇಂಪೋರ್ಟ್ ಆಗಿದೆ")}catch(er){toast("ಸರಿಯಾದ JSON ಆಯ್ಕೆ ಮಾಡಿ")}finally{e.target.value=""}
+  };r.readAsText(f);
+};
+renderChat();renderHist();setBtn();
+})();
+</script>
+<!-- GALAXY_AI_END -->
+</body>
+</html>
