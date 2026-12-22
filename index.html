@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="kn" style="background:#0d0d0d;color:#ececec;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <title>galaxy AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0d0d;
+      --surface: #171717;
+      --elevated: #242424;
+      --hover: #2f2f2f;
+      --border: #2c2c2c;
+      --text: #ececec;
+      --sub: #9b9b9b;
+      --accent: #60a5fa;
+      --danger: #f28b82;
+      --vh: 100dvh;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: #0d0d0d;
+      color: #ececec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+      height: var(--vh);
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    header {
+      height: calc(52px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 10px 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(44, 44, 44, 0.45);
+      z-index: 10;
+    }
+
+    header button {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    header button:active { background: var(--elevated); }
+
+    #mode {
+      flex: 1;
+      max-width: 170px;
+      margin: 0 auto;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      text-align-last: center;
+      padding: 6px 22px 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%239b9b9b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 4px center;
+    }
+    #mode option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* Main Scroll Area */
+    main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: auto;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    /* Home Screen */
+    #home {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 6px 26px;
+    }
+    #home.hidden { display: none; }
+
+    #home h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.2px;
+      margin-bottom: 6px;
+    }
+
+    #home p {
+      font-size: 13.5px;
+      color: var(--sub);
+      margin-bottom: 18px;
+    }
+
+    #chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 400px;
+    }
+
+    #chips button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 8px 13px;
+      border-radius: 18px;
+      cursor: pointer;
+    }
+    #chips button:active { background: var(--elevated); }
+
+    /* Messages */
+    #messages {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 4px;
+    }
+    #messages.active { display: flex; }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 84%;
+      background: var(--elevated);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.55;
+      padding: 10px 14px;
+      border-radius: 20px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      width: 100%;
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.65;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Thinking Box */
+    details.thinking {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.thinking.hidden { display: none; }
+    details.thinking summary {
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    details.thinking summary::-webkit-details-marker { display: none; }
+    details.thinking summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    details.thinking[open] summary::before {
+      transform: rotate(90deg);
+    }
+    .think-body {
+      padding: 0 12px 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--sub);
+      white-space: pre-wrap;
+      border-top: 1px solid rgba(44, 44, 44, 0.55);
+      padding-top: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* Markdown Content */
+    .ai-body {
+      min-height: 1.2em;
+    }
+    .ai-body.typing {
+      color: var(--sub);
+    }
+    .ai-body.err-text {
+      color: var(--danger);
+    }
+    .ai-body p {
+      margin-bottom: 8px;
+    }
+    .ai-body p:last-child {
+      margin-bottom: 0;
+    }
+    .ai-body h1, .ai-body h2, .ai-body h3 {
+      font-weight: 600;
+      margin: 12px 0 6px;
+      line-height: 1.4;
+    }
+    .ai-body h1 { font-size: 17px; }
+    .ai-body h2 { font-size: 15.5px; }
+    .ai-body h3 { font-size: 14.5px; }
+    .ai-body ul, .ai-body ol {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+    .ai-body li {
+      margin-bottom: 4px;
+    }
+    .ai-body blockquote {
+      border-left: 3px solid var(--border);
+      padding-left: 10px;
+      color: var(--sub);
+      margin: 8px 0;
+    }
+    .ai-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .ai-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      word-break: break-word;
+    }
+    .ai-body code {
+      background: var(--elevated);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.8px;
+    }
+    .code-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #202020;
+      font-size: 11.5px;
+      color: var(--sub);
+    }
+    .code-copy {
+      background: var(--hover);
+      border: none;
+      color: var(--text);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .code-copy:active { opacity: 0.8; }
+    .code-box pre {
+      padding: 10px 12px;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+    .code-box pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e5e5e5;
+    }
+
+    /* Message Actions */
+    .ai-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .act-btn {
+      height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--sub);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .act-btn:active {
+      background: var(--elevated);
+      color: var(--text);
+    }
+
+    /* Footer Composer */
+    footer {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 4px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    #status {
+      min-height: 16px;
+      font-size: 11.5px;
+      color: var(--sub);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    #composer {
+      display: flex;
+      align-items: flex-end;
+      background: var(--elevated);
+      border: 1px solid #303030;
+      border-radius: 26px;
+      padding: 6px 6px 6px 14px;
+      gap: 6px;
+    }
+    #composer:focus-within {
+      border-color: #444;
+    }
+
+    #input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--text);
+      padding: 7px 0;
+      max-height: 116px;
+    }
+    #input::placeholder { color: var(--sub); }
+
+    #send {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0d0d0d;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #send:active { opacity: 0.8; }
+    #send.stop {
+      font-size: 12px;
+    }
+
+    footer small {
+      display: block;
+      text-align: center;
+      font-size: 10.5px;
+      color: #707070;
+      margin-top: 6px;
+    }
+
+    /* Native Dialogs (with fallback support) */
+    dialog {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: var(--text);
+      max-width: none;
+      max-height: none;
+    }
+    dialog:not([open]):not(.open) {
+      display: none;
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
+    dialog.open {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+    }
+
+    /* Drawer Dialog */
+    #drawer {
+      width: min(292px, 84vw);
+      height: 100%;
+      max-height: 100%;
+      margin: 0;
+    }
+    #drawer .dialog-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+
+    /* Centered Modal Dialogs */
+    #prefs, #persona {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #prefs[open], #persona[open], #prefs.open, #persona.open {
+      display: flex;
+    }
+    #prefs .dialog-inner, #persona .dialog-inner {
+      width: 100%;
+      max-width: 410px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .bar h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .bar button {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--sub);
+      font-size: 17px;
+      cursor: pointer;
+    }
+    .bar button:active { background: var(--elevated); color: var(--text); }
+
+    dialog label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--sub);
+    }
+
+    dialog input, dialog textarea {
+      width: 100%;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+    }
+    dialog textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--sub);
+      line-height: 1.45;
+      margin-top: -4px;
+    }
+
+    .btn-primary, .btn-secondary {
+      width: 100%;
+      min-height: 40px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: #0d0d0d;
+    }
+    .btn-secondary {
+      background: var(--elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-primary:active, .btn-secondary:active { opacity: 0.85; }
+
+    /* History List */
+    #history {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hist-empty {
+      color: var(--sub);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .hist-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .hist-row.active {
+      background: var(--elevated);
+    }
+    .hist-open {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 8px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hist-title {
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-meta {
+      font-size: 11px;
+      color: var(--sub);
+    }
+    .hist-del {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--sub);
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hist-del:active { background: var(--hover); color: var(--danger); }
+
+    .drawer-tools {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .drawer-tools .btn-secondary {
+      font-size: 12.5px;
+      min-height: 36px;
+      padding: 6px 8px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      max-width: 88vw;
+      text-align: center;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body style="background:#0d0d0d;color:#ececec;">
+
+  <header>
+    <button id="menu" type="button" aria-label="History">☰</button>
+    <select id="mode" aria-label="Model mode">
+      <option value="chat">Fast / Chat</option>
+      <option value="deep">Deep / Reasoner</option>
+    </select>
+    <div class="hdr-right">
+      <button id="settings" type="button" aria-label="Settings">⚙</button>
+      <button id="new" type="button" aria-label="New chat">✎</button>
+    </div>
+  </header>
+
+  <main id="scroll">
+    <section id="home">
+      <h1>✦ galaxy AI</h1>
+      <p>What can I help you with?</p>
+      <div id="chips">
+        <button type="button">Explain a topic simply</button>
+        <button type="button">Help me study</button>
+        <button type="button">Write in Kannada</button>
+        <button type="button">Brainstorm ideas</button>
+      </div>
+    </section>
+    <section id="messages" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <div id="status" role="status"></div>
+    <form id="composer">
+      <textarea id="input" rows="1" enterkeyhint="send" placeholder="Ask galaxy AI…" aria-label="Message"></textarea>
+      <button id="send" type="submit" aria-label="Send">↑</button>
+    </form>
+    <small>AI can make mistakes. Check important information.</small>
+  </footer>
+
+  <!-- History Drawer -->
+  <dialog id="drawer">
+    <div class="dialog-inner">
+      <div class="bar">
+        <h2>History</h2>
+        <button type="button" data-close="drawer" aria-label="Close">✕</button>
+      </div>
+      <button id="fresh" type="button" class="btn-primary">＋ New chat</button>
+      <input id="historySearch" type="search" placeholder="ಚಾಟ್ ಹುಡುಕಿ…" aria-label="Search chats" />
+      <div id="history"></div>
+      <div class="drawer-tools">
+        <button id="exportBtn" type="button" class="btn-secondary">Export JSON</button>
+        <button id="importBtn" type="button" class="btn-secondary">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings Modal -->
+  <dialog id="prefs">
+    <form id="prefsForm" class="dialog-inner">
+      <div class="bar">
+        <h2>Settings</h2>
+        <button type="button" data-close="prefs" aria-label="Close">✕</button>
+      </div>
+      <label>
+        DeepSeek API key
+        <input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-…" />
+      </label>
+      <p class="hint">Stored in this browser only (localStorage). Do not publish your key in code or public backups.</p>
+      <label>
+        API endpoint
+        <input id="endpoint" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+      </label>
+      <label>
+        Chat model
+        <input id="chatModel" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+      </label>
+      <label>
+        Reasoner model
+        <input id="deepModel" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+      </label>
+      <p class="hint">ನಿಮ್ಮ DeepSeek ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ (platform.deepseek.com) ನಲ್ಲಿರುವ ಪ್ರಸ್ತುತ ಮಾಡೆಲ್ ಹೆಸರುಗಳನ್ನು ಬೇಕಿದ್ದರೆ ಇಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.</p>
+      <button type="button" id="personaBtn" class="btn-secondary">Edit AI memory / persona</button>
+      <button type="submit" class="btn-primary">Save settings</button>
+    </form>
+  </dialog>
+
+  <!-- Persona / Memory Modal -->
+  <dialog id="persona">
+    <form id="personaForm" class="dialog-inner">
+      <div class="bar">
+        <h2>AI memory / persona</h2>
+        <button type="button" data-close="persona" aria-label="Close">✕</button>
+      </div>
+      <label>
+        Instructions
+        <textarea id="instructions" rows="6"></textarea>
+      </label>
+      <button type="submit" class="btn-primary">Save persona</button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORE = {
+        prefs: "galaxy_ai_prefs_v1",
+        persona: "galaxy_ai_persona_v1",
+        chats: "galaxy_ai_chats_v1",
+        active: "galaxy_ai_active_v1"
+      };
+
+      const DEFAULT_PREFS = {
+        apiKey: "",
+        endpoint: "https://api.deepseek.com/chat/completions",
+        chatModel: "deepseek-chat",
+        deepModel: "deepseek-reasoner"
+      };
+
+      const DEFAULT_PERSONA =
+        "You are galaxy AI, a friendly and supportive buddy. " +
+        "When the user writes in Kannada, reply naturally in simple, clear Kannada (with English technical terms where helpful). " +
+        "Otherwise reply in clear, concise English.";
+
+      const isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+      const $ = (id) => document.getElementById(id);
+
+      const scrollEl = $("scroll");
+      const homeEl = $("home");
+      const messagesEl = $("messages");
+      const statusEl = $("status");
+      const composerEl = $("composer");
+      const inputEl = $("input");
+      const sendBtn = $("send");
+      const modeEl = $("mode");
+      const drawerEl = $("drawer");
+      const prefsEl = $("prefs");
+      const personaEl = $("persona");
+      const historyEl = $("history");
+      const searchEl = $("historySearch");
+      const toastEl = $("toast");
+
+      let prefs = loadPrefs();
+      let personaText = loadPersona();
+      let chats = loadChats();
+      let activeChatId = loadString(STORE.active);
+      let activeReq = null;
+      let toastTimer = null;
+
+      // ---------- Mobile Viewport Sync ----------
+      function syncVh() {
+        const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        document.documentElement.style.setProperty("--vh", h + "px");
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncVh);
+      }
+      window.addEventListener("resize", syncVh);
+      syncVh();
+
+      // ---------- Storage Helpers ----------
+      function loadString(key) {
+        try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
+      }
+      function saveValue(key, val) {
+        try {
+          localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          showToast("ಬ್ರೌಸರ್ ಸ್ಟೋರೇಜ್ ತುಂಬಿದೆ ಅಥವಾ ಅನುಮತಿ ಇಲ್ಲ.");
+          return false;
+        }
+      }
+      function loadPrefs() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORE.prefs) || "{}");
+          return {
+            apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
+            endpoint: typeof parsed.endpoint === "string" && parsed.endpoint ? parsed.endpoint : DEFAULT_PREFS.endpoint,
+            chatModel: typeof parsed.chatModel === "string" && parsed.chatModel ? parsed.chatModel : DEFAULT_PREFS.chatModel,
+            deepModel: typeof parsed.deepModel === "string" && parsed.deepModel ? parsed.deepModel : DEFAULT_PREFS.deepModel
+          };
+        } catch (e) {
+          return { ...DEFAULT_PREFS };
+        }
+      }
+      function loadPersona() {
+        const saved = loadString(STORE.persona);
+        return saved.trim() ? saved : DEFAULT_PERSONA;
+      }
+      function loadChats() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(STORE.chats) || "[]");
+          return Array.isArray(arr) ? arr.filter((c) => c && c.id && Array.isArray(c.messages)) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function persistChats() {
+        if (chats.length > 60) {
+          chats = chats.slice(0, 60);
+        }
+        saveValue(STORE.chats, JSON.stringify(chats));
+        saveValue(STORE.active, activeChatId || "");
+      }
+
+      function makeId() {
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function getActiveChat() {
+        return chats.find((c) => c.id === activeChatId) || null;
+      }
+
+      function validEndpoint(urlStr) {
+        try {
+          const u = new URL(urlStr);
+          if (u.protocol === "https:") return true;
+          if (u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return true;
+          return false;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // ---------- UI Helpers ----------
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function openDialog(el) {
+        if (typeof el.showModal === "function") {
+          if (!el.open) el.showModal();
